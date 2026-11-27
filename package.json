@@ -1,0 +1,25 @@
+{
+  "name": "filecompressor",
+  "version": "1.0.0",
+  "description": "Zero-upload browser-side WebAssembly compression engine (MozJPEG, ImageQuant+OxiPNG, libwebp, AVIF, pdf-lib target-size search, fflate ZIP) and reproducible Chrome benchmark harness for filecompressor.dev.",
+  "type": "module",
+  "homepage": "https://filecompressor.dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guyuedumingx/filecompressor.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "benchmark": "node scripts/run-chrome-benchmark.mjs"
+  },
+  "keywords": [
+    "file-compressor",
+    "webassembly",
+    "mozjpeg",
+    "oxipng",
+    "pdf-compression",
+    "browser-local",
+    "privacy",
+    "benchmark"
+  ]
+}
