@@ -110,7 +110,7 @@ async function main() {
       outFile: path.join(compressedDir, 'compressed-deck.pptx'),
       ext: '.pptx',
       requiredXml: ['[Content_Types].xml', '_rels/.rels', 'ppt/presentation.xml', 'ppt/slides/slide1.xml', 'ppt/slides/slide3.xml'],
-      expectedTextTokens: ['FILECOMPRESSOR_PPTX_SLIDE1_2026', 'FILECOMPRESSOR_PPTX_SLIDE2_2026', 'FILECOMPRESSOR_PPTX_SLIDE3_2026'],
+      expectedTextTokens: ['Slide 1 Photo Audit', 'Slide 2 Chart Audit', 'Slide 3 Summary Audit'],
     },
     {
       format: 'XLSX',
@@ -200,10 +200,10 @@ elif fmt == "XLSX":
       const pdfInfoOut = execFileSync('pdfinfo', [pdfPath], { encoding: 'utf8' });
       const pagesMatch = pdfInfoOut.match(/Pages:\s+(\d+)/);
       const renderedPages = pagesMatch ? Number(pagesMatch[1]) : 0;
-      const extractedText = execFileSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' });
+      const extractedText = execFileSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
       const missingTokens = job.expectedTextTokens.filter((t) => !extractedText.includes(t));
       if (renderedPages < 1 || missingTokens.length > 0) {
-        throw new Error(`LibreOffice rendered PDF check failed for ${job.format}: pages=${renderedPages}, missing=${missingTokens.join(',')}`);
+        throw new Error(`LibreOffice rendered PDF check failed for ${job.format}: pages=${renderedPages}, missing=${missingTokens.join(',')}, sampleText=${extractedText.slice(0, 200)}`);
       }
       libreOfficeCheck = {
         tested: true,

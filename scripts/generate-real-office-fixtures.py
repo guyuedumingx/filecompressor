@@ -76,16 +76,16 @@ def build_pptx(out_path: str, jpg_path: str, png_path: str) -> None:
     blank_layout = prs.slide_layouts[5]  # Title Only
 
     s1 = prs.slides.add_slide(blank_layout)
-    s1.shapes.title.text = "FILECOMPRESSOR_PPTX_SLIDE1_2026 — Photo Slide"
+    s1.shapes.title.text = "Slide 1 Photo Audit"
     s1.shapes.add_picture(jpg_path, PptInches(0.8), PptInches(1.6), width=PptInches(8.2))
     s1.notes_slide.notes_text_frame.text = "Speaker note on slide 1 must remain intact."
 
     s2 = prs.slides.add_slide(blank_layout)
-    s2.shapes.title.text = "FILECOMPRESSOR_PPTX_SLIDE2_2026 — Chart Slide"
+    s2.shapes.title.text = "Slide 2 Chart Audit"
     s2.shapes.add_picture(png_path, PptInches(0.8), PptInches(1.6), width=PptInches(8.2))
 
     s3 = prs.slides.add_slide(prs.slide_layouts[1])
-    s3.shapes.title.text = "FILECOMPRESSOR_PPTX_SLIDE3_2026 — Summary"
+    s3.shapes.title.text = "Slide 3 Summary Audit"
     s3.placeholders[1].text = "All slide XML, layouts, and speaker notes stay intact after local OOXML compression."
     prs.save(out_path)
 
