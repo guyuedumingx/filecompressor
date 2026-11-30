@@ -1,0 +1,326 @@
+{
+  "auditedUrl": "https://filecompressor.dev",
+  "testedAt": "2026-11-30T03:58:46.359Z",
+  "testedDate": "2026-11-30",
+  "testMethod": "Playwright (Chromium) + Full Network/Storage/Beacon/WebSocket Inspection + Offline Mode",
+  "canaryFilenameToken": "fc-canary-9a4e7c2b",
+  "canaryPayloadToken": "FC_CANARY_SECRET_9A4E7C2B",
+  "results": {
+    "fileContentTransmitted": {
+      "pass": true,
+      "value": "0 B",
+      "detail": "Zero file bytes in any GET/POST/PUT/WebSocket/sendBeacon request"
+    },
+    "filenameTransmitted": {
+      "pass": true,
+      "value": "0 occurrences",
+      "detail": "Canary filename token \"fc-canary-9a4e7c2b\" absent from all URLs, headers, query params, and payloads"
+    },
+    "thumbnailTransmitted": {
+      "pass": true,
+      "value": "0 B",
+      "detail": "All previews rendered locally via ephemeral blob: URLs"
+    },
+    "thirdPartyFileData": {
+      "pass": true,
+      "value": "0 B",
+      "detail": "External requests limited strictly to read-only CDN assets (WASM codecs & Inter font) and anonymous aggregate telemetry"
+    },
+    "persistentFileStorage": {
+      "pass": true,
+      "value": "0 file blobs (localStorage keys: _pv_id (36 B), sessionStorage: 0, IndexedDB: 0)",
+      "detail": "Zero user files, filenames, or output blobs written to localStorage, sessionStorage, IndexedDB, or cookies; any small key listed is non-file analytics/browser state"
+    },
+    "offlineCompression": {
+      "pass": true,
+      "value": "PASS",
+      "detail": "Offline PNG compression succeeded (12.0 KB -> -0.02 KB, −0.2%) with Playwright context.setOffline(true)"
+    }
+  },
+  "downloadedBytesVerified": 711,
+  "wsFramesObserved": 0,
+  "leaksFound": [],
+  "storageKeysObserved": {
+    "localStorage": [
+      {
+        "key": "_pv_id",
+        "bytes": 36
+      }
+    ],
+    "sessionStorage": [],
+    "indexedDb": []
+  },
+  "postRequestsObserved": [
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "category": "anonymous_analytics",
+      "urlPath": "/g/collect",
+      "postBytes": 0
+    },
+    {
+      "method": "POST",
+      "host": "filecompressor.dev",
+      "category": "anonymous_analytics",
+      "urlPath": "/cdn-cgi/rum",
+      "postBytes": 848
+    },
+    {
+      "method": "POST",
+      "host": "in.pvuv.ai",
+      "category": "anonymous_analytics",
+      "urlPath": "/in",
+      "postBytes": 300
+    },
+    {
+      "method": "POST",
+      "host": "in.pvuv.ai",
+      "category": "anonymous_analytics",
+      "urlPath": "/in",
+      "postBytes": 738
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "category": "anonymous_analytics",
+      "urlPath": "/g/collect",
+      "postBytes": 427
+    },
+    {
+      "method": "POST",
+      "host": "filecompressor.dev",
+      "category": "anonymous_analytics",
+      "urlPath": "/cdn-cgi/rum",
+      "postBytes": 850
+    },
+    {
+      "method": "POST",
+      "host": "in.pvuv.ai",
+      "category": "anonymous_analytics",
+      "urlPath": "/in",
+      "postBytes": 323
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "category": "anonymous_analytics",
+      "urlPath": "/g/collect",
+      "postBytes": 0
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "category": "anonymous_analytics",
+      "urlPath": "/g/collect",
+      "postBytes": 0
+    }
+  ],
+  "networkSummaryByHost": [
+    {
+      "host": "filecompressor.dev",
+      "category": "first_party_static",
+      "requests": 10,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "category": "cdn_font",
+      "requests": 2,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "www.pvuv.ai",
+      "category": "anonymous_analytics",
+      "requests": 2,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "www.googletagmanager.com",
+      "category": "anonymous_analytics",
+      "requests": 2,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "img.filecompressor.dev",
+      "category": "first_party_static",
+      "requests": 2,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "static.cloudflareinsights.com",
+      "category": "anonymous_analytics",
+      "requests": 2,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "category": "cdn_font",
+      "requests": 2,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "www.google-analytics.com",
+      "category": "anonymous_analytics",
+      "requests": 3,
+      "methods": [
+        "POST"
+      ],
+      "totalPostBytes": 427
+    },
+    {
+      "host": "filecompressor.dev",
+      "category": "anonymous_analytics",
+      "requests": 2,
+      "methods": [
+        "POST"
+      ],
+      "totalPostBytes": 1698
+    },
+    {
+      "host": "in.pvuv.ai",
+      "category": "anonymous_analytics",
+      "requests": 3,
+      "methods": [
+        "POST"
+      ],
+      "totalPostBytes": 1361
+    },
+    {
+      "host": "cdn.jsdelivr.net",
+      "category": "cdn_wasm_codec",
+      "requests": 24,
+      "methods": [
+        "GET"
+      ],
+      "totalPostBytes": 0
+    },
+    {
+      "host": "www.google.com",
+      "category": "anonymous_analytics",
+      "requests": 1,
+      "methods": [
+        "POST"
+      ],
+      "totalPostBytes": 0
+    }
+  ],
+  "duringCompressionRequests": [
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/pdf-lib@1.17.1/+esm"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/fflate@0.8.2/esm/browser.js"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/tslib@1.14.1/+esm"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/@pdf-lib/standard-fonts@1.0.0/+esm"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/pako@1.0.11/+esm"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/@pdf-lib/upng@1.0.1/+esm"
+    },
+    {
+      "method": "POST",
+      "category": "anonymous_analytics",
+      "host": "in.pvuv.ai",
+      "resourceType": "fetch",
+      "postBytes": 738,
+      "urlPath": "/in"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/@jsquash/oxipng@2.3.0/codec/pkg/squoosh_oxipng.js"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "fetch",
+      "postBytes": 0,
+      "urlPath": "/npm/@jsquash/oxipng@2.3.0/codec/pkg/squoosh_oxipng_bg.wasm"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "script",
+      "postBytes": 0,
+      "urlPath": "/npm/@squoosh-kit/imagequant@0.2.10/dist/wasm/imagequant/imagequant.js"
+    },
+    {
+      "method": "GET",
+      "category": "cdn_wasm_codec",
+      "host": "cdn.jsdelivr.net",
+      "resourceType": "fetch",
+      "postBytes": 0,
+      "urlPath": "/npm/@squoosh-kit/imagequant@0.2.10/dist/wasm/imagequant/imagequant.wasm"
+    },
+    {
+      "method": "POST",
+      "category": "anonymous_analytics",
+      "host": "www.google-analytics.com",
+      "resourceType": "fetch",
+      "postBytes": 427,
+      "urlPath": "/g/collect"
+    }
+  ]
+}

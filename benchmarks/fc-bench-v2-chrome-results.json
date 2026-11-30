@@ -1,0 +1,23 @@
+{
+  "suite": "fc-bench-v2",
+  "testedDate": "2026-11-30",
+  "auditedUrl": "https://filecompressor.dev/compression-benchmark",
+  "browser": "Desktop Chromium (macOS Apple Silicon)",
+  "passes": [
+    { "asset": "Photo JPEG (1600×1066)", "mode": "Native Canvas JPEG (Q76 baseline)", "result": "637.0 KB → 133.7 KB", "savings": "−79.0%", "fidelity": "36.5 dB", "ms": 31 },
+    { "asset": "Photo JPEG (1600×1066)", "mode": "FileCompressor · MozJPEG WASM (Q76)", "result": "637.0 KB → 70.9 KB", "savings": "−88.9%", "fidelity": "35.9 dB", "ms": 594 },
+    { "asset": "Photo JPEG (1600×1066)", "mode": "FileCompressor · libwebp WASM (Q76 Sharp YUV)", "result": "637.0 KB → 52.6 KB", "savings": "−91.7%", "fidelity": "35.7 dB", "ms": 7917 },
+    { "asset": "Already-Compressed JPEG", "mode": "FileCompressor · MozJPEG (Q82 safety guard)", "result": "60.0 KB → 60.0 KB", "savings": "0.0%", "fidelity": "Kept orig", "ms": 627 },
+    { "asset": "UI Screenshot PNG (1600×1066)", "mode": "Native Canvas PNG (baseline)", "result": "143.4 KB → 143.4 KB", "savings": "0.0%", "fidelity": "Lossless", "ms": 42 },
+    { "asset": "UI Screenshot PNG (1600×1066)", "mode": "FileCompressor · ImageQuant + OxiPNG (Q76)", "result": "143.4 KB → 39.0 KB", "savings": "−72.8%", "fidelity": "66 dB", "ms": 5895 },
+    { "asset": "UI Screenshot PNG (1600×1066)", "mode": "FileCompressor · OxiPNG Lossless (Q100)", "result": "143.4 KB → 74.8 KB", "savings": "−47.8%", "fidelity": "Lossless", "ms": 10281 },
+    { "asset": "UI Screenshot PNG (1600×1066)", "mode": "FileCompressor · libwebp WASM (Q76)", "result": "143.4 KB → 41.7 KB", "savings": "−70.9%", "fidelity": "43.2 dB", "ms": 3604 },
+    { "asset": "4-Page Report PDF", "mode": "FileCompressor · PDF Lossless Structure", "result": "1.16 MB → 1.14 MB", "savings": "−1.4%", "fidelity": "Text kept", "ms": 82 },
+    { "asset": "4-Page Report PDF", "mode": "FileCompressor · PDF Balanced (150 DPI, text kept)", "result": "1.16 MB → 175.5 KB", "savings": "−85.2%", "fidelity": "Text kept", "ms": 1973 },
+    { "asset": "4-Page Report PDF", "mode": "FileCompressor · PDF Strong (105 DPI, text kept)", "result": "1.16 MB → 105.0 KB", "savings": "−91.1%", "fidelity": "Text kept", "ms": 1238 },
+    { "asset": "4-Page Report PDF", "mode": "FileCompressor · PDF Target Size (≤ 250 KB, text kept)", "result": "1.16 MB → 235.0 KB", "savings": "−80.2%", "fidelity": "Text kept", "ms": 7270 },
+    { "asset": "Text-Only 3-Page PDF", "mode": "FileCompressor · PDF Lossless (honest text floor)", "result": "5.77 KB → 3.31 KB", "savings": "−42.6%", "fidelity": "Text kept", "ms": 12 },
+    { "asset": "3-Slide PowerPoint (.pptx)", "mode": "FileCompressor · Native OOXML Balanced (editable .pptx)", "result": "1.19 MB → 151.6 KB", "savings": "−87.5%", "fidelity": "Native .pptx", "ms": 7098 },
+    { "asset": "3-Slide PowerPoint (.pptx)", "mode": "FileCompressor · Native OOXML Strong (editable .pptx)", "result": "1.19 MB → 103.5 KB", "savings": "−91.5%", "fidelity": "Native .pptx", "ms": 5837 }
+  ]
+}

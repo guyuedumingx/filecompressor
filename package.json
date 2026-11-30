@@ -1,7 +1,7 @@
 {
   "name": "filecompressor",
-  "version": "1.0.0",
-  "description": "Zero-upload browser-side WebAssembly compression engine (MozJPEG, ImageQuant+OxiPNG, libwebp, AVIF, pdf-lib target-size search, fflate ZIP) and reproducible Chrome benchmark harness for filecompressor.dev.",
+  "version": "2.0.0",
+  "description": "Zero-upload browser-side WebAssembly compression engine (MozJPEG, ImageQuant+OxiPNG, libwebp, AVIF, pdf-lib target-size search, native OOXML Office compression, fflate ZIP), reproducible benchmarks (fc-bench-v2), and automated Playwright privacy & multi-browser verification suites for filecompressor.dev.",
   "type": "module",
   "homepage": "https://filecompressor.dev/",
   "repository": {
@@ -10,7 +10,14 @@
   },
   "license": "MIT",
   "scripts": {
-    "benchmark": "node scripts/run-chrome-benchmark.mjs"
+    "benchmark": "node scripts/run-chrome-benchmark.mjs",
+    "test:ooxml": "node --test test/ooxml-compressor.test.mjs",
+    "verify:privacy": "node scripts/verify-privacy.mjs --out benchmarks/privacy-verification-report.json",
+    "verify:compat": "node scripts/verify-compatibility.mjs --include-office --out benchmarks/browser-compatibility-report.json"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.3",
+    "playwright": "^1.59.1"
   },
   "keywords": [
     "file-compressor",
@@ -18,8 +25,12 @@
     "mozjpeg",
     "oxipng",
     "pdf-compression",
+    "ooxml",
+    "pptx-compression",
+    "docx-compression",
     "browser-local",
-    "privacy",
+    "privacy-verification",
+    "playwright",
     "benchmark"
   ]
 }
