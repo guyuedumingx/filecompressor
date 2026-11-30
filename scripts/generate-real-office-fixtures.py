@@ -94,6 +94,8 @@ def build_xlsx(out_path: str, jpg_path: str, png_path: str) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = "Summary"
+    ws.column_dimensions["A"].width = 38
+    ws.column_dimensions["B"].width = 14
     ws["A1"] = "Item"
     ws["B1"] = "Amount"
     ws["A2"] = "Batch Alpha"
