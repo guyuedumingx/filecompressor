@@ -2,22 +2,27 @@
 
 **Live web app:** [filecompressor.dev](https://filecompressor.dev/) · **Privacy Audit:** [filecompressor.dev/privacy-verification](https://filecompressor.dev/privacy-verification) · **Compatibility Matrix:** [filecompressor.dev/browser-compatibility](https://filecompressor.dev/browser-compatibility) · **Live Benchmarks:** [filecompressor.dev/compression-benchmark](https://filecompressor.dev/compression-benchmark)
 
-FileCompressor is a **100% free, zero-upload, browser-local file compressor** specializing in **PDF, images (JPEG, PNG, WebP, AVIF), native Office OOXML documents (PPTX, DOCX, XLSX), and local ZIP archives** powered by compiled WebAssembly codecs inside a dedicated Web Worker—with **no software download, no sign-up, no watermarks, no ads, and no daily quota**.
-
-This repository publishes:
-1. The client-side Web Worker compression engine (`src/compressor-worker.js`) and pure OOXML Office helper module (`src/ooxml-helpers.mjs`) + unit tests (`test/ooxml-compressor.test.mjs`).
-2. Automated Playwright verification suites for **Zero-Upload Privacy** (`scripts/verify-privacy.mjs`) and **Multi-Browser Compatibility** across Chromium, Firefox, and WebKit (`scripts/verify-compatibility.mjs`).
-3. The deterministic 6-file / 15-pass benchmark harness (`fc-bench-v2`, `src/benchmark-harness.js`) and saved JSON reports in `benchmarks/`.
+FileCompressor is a **100% free, zero-upload, browser-local file compressor** for **PDF, JPG, PNG, WebP, AVIF, Word (DOCX), PowerPoint (PPTX), Excel (XLSX), and ZIP** powered by compiled WebAssembly codecs inside a dedicated Web Worker—with **no uploads, no sign-up, no watermarks, and no daily limits**.
 
 ---
 
-## Automated Verification Results (2026-11-30, First-Party Reproducible Audits)
+## Latest Versioned CI Verification Record (`v2.1.0` · `2026-11-30`)
 
-> **Scope note:** All automated audits below are authored and executed by FileCompressor.dev's maintainers against live production (`https://filecompressor.dev`) and should be treated as reproducible first-party verification rather than independent third-party certification. Clone this repo and run the commands below to reproduce independently.
+| Field | Verified Value |
+|---|---|
+| **Release Version** | **`v2.1.0`** (`package.json` `2.1.0`) |
+| **Verification Date (UTC)** | **`2026-11-30T07:03:12Z`** |
+| **Verified Commit SHA** | [`382907b0533b43351056740d757d1cb6ca800a18`](https://github.com/guyuedumingx/filecompressor/commit/382907b0533b43351056740d757d1cb6ca800a18) |
+| **Public GitHub Actions Run** | [**Run `#46370568518` — 4/4 Jobs PASS**](https://github.com/guyuedumingx/filecompressor/actions/runs/46370568518) |
+| **Jobs Passed** | `Native OOXML Office Unit Tests` (5/5) · `Privacy Audit & Multi-Browser Compatibility` (6/6 Privacy + 18/18 Chromium/Firefox/WebKit) · `Windows Microsoft Edge Compatibility (windows-latest)` (6/6) · `Real Office Suite Open Verification (LibreOffice 26.2.7.3)` (3/3) |
 
-### 1. Zero-Upload Privacy Audit (`npm run verify:privacy` — 6/6 PASS)
+> **Scope note:** All automated audits below are authored and executed by FileCompressor.dev's maintainers against live production (`https://filecompressor.dev`) in public GitHub Actions CI and should be treated as reproducible first-party verification rather than independent third-party certification.
 
-Full report: [`benchmarks/privacy-verification-report.json`](./benchmarks/privacy-verification-report.json) · Live report & in-tab checker: [filecompressor.dev/privacy-verification](https://filecompressor.dev/privacy-verification)
+---
+
+## 1. Zero-Upload Privacy Audit (`npm run verify:privacy` — 6/6 PASS)
+
+Full JSON: [`benchmarks/privacy-verification-report.json`](./benchmarks/privacy-verification-report.json) · Live report & in-tab checker: [filecompressor.dev/privacy-verification](https://filecompressor.dev/privacy-verification)
 
 | Verification Check | Observed Result | Detail |
 |---|---|---|
@@ -28,22 +33,44 @@ Full report: [`benchmarks/privacy-verification-report.json`](./benchmarks/privac
 | Persistent browser file storage | **0 file blobs (PASS)** | `sessionStorage: 0`, `IndexedDB: 0`; `localStorage` contains only PVUV's 36-byte anonymous visitor ID (`_pv_id`) |
 | Disconnected offline compression | **PASS** | Offline PNG compression succeeded via Playwright `context.setOffline(true)` after pre-caching on `/offline-file-compressor` |
 
-### 2. Multi-Engine Browser Compatibility (`npm run verify:compat` — 18/18 PASS)
+---
 
-Full report: [`benchmarks/browser-compatibility-report.json`](./benchmarks/browser-compatibility-report.json) · Live matrix & self-test: [filecompressor.dev/browser-compatibility](https://filecompressor.dev/browser-compatibility)
+## 2. Multi-Engine Browser Compatibility (24/24 Automated Checks PASS Across 4 Desktop Engines)
 
-| Browser Engine (Playwright Desktop) | PDF (2 pages & text kept) | JPEG (MozJPEG) | PNG (Alpha intact) | WebP (`libwebp`) | Batch ZIP (`fflate`) | Native Office (`.pptx` OOXML) |
+Full JSON: [`benchmarks/browser-compatibility-report.json`](./benchmarks/browser-compatibility-report.json) & [`benchmarks/windows-edge-report.json`](./benchmarks/windows-edge-report.json) · Live matrix & self-test: [filecompressor.dev/browser-compatibility](https://filecompressor.dev/browser-compatibility)
+
+| Browser Engine / Platform | PDF (2 pages & text kept) | JPEG (MozJPEG) | PNG (Alpha intact) | WebP (`libwebp`) | Batch ZIP (`fflate`) | Native Office (`.pptx/.docx/.xlsx`) |
 |---|---|---|---|---|---|---|
-| **Chromium `159.0.8154.6`** | PASS (`493 KB → 81 KB`) | PASS (`491 KB → 97 KB`) | PASS (`22 KB → 5.1 KB`) | PASS (`491 KB → 180 KB`) | PASS (3 entries) | PASS (`514 KB → 86 KB`) |
-| **Firefox `159.0`** | PASS (`493 KB → 81 KB`) | PASS (`491 KB → 97 KB`) | PASS (`22 KB → 5.1 KB`) | PASS (`491 KB → 180 KB`)* | PASS (3 entries) | PASS (`514 KB → 86 KB`) |
-| **WebKit `27.2` (Safari engine)** | PASS (`493 KB → 81 KB`) | PASS (`491 KB → 97 KB`) | PASS (`22 KB → 5.1 KB`) | PASS (`491 KB → 181 KB`) | PASS (3 entries) | PASS (`514 KB → 86 KB`) |
-| *Edge (Windows) / iPhone Safari / Android Chrome* | *Pending physical device test* | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
+| **Chromium `159.0.8154.6`** (`ubuntu-latest` CI) | PASS | PASS | PASS | PASS | PASS | PASS |
+| **Firefox `159.0`** (`ubuntu-latest` CI) | PASS | PASS | PASS | PASS* | PASS | PASS |
+| **WebKit `27.2`** (Safari engine, `ubuntu-latest` CI) | PASS | PASS | PASS | PASS | PASS | PASS |
+| **Microsoft Edge `158.0.4370.33`** (`windows-latest` CI, real `msedge` on `win32`) | PASS (`493 KB → 81 KB`) | PASS (`491 KB → 97 KB`) | PASS (`22 KB → 4.3 KB`) | PASS (`491 KB → 180 KB`) | PASS (3 entries) | PASS (PPTX/DOCX/XLSX all verified) |
+| *iPhone Safari (physical iOS handset)* | *Pending physical hardware* | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
+| *Android Chrome (physical Android handset)* | *Pending physical hardware* | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
 
 *\*Headless Playwright Firefox suppresses synthetic `download` events specifically for `.webp` blob anchor clicks; the Firefox WebP check fetches the exact output `blob:` URL directly to verify `RIFF/WEBP` headers and size reduction.*
 
-### 3. Reproducible Benchmark Results (`fc-bench-v2`, 6 Files / 15 Passes)
+---
 
-Full JSON: [`benchmarks/fc-bench-v2-chrome-results.json`](./benchmarks/fc-bench-v2-chrome-results.json) · Live interactive runner & corpus download: [filecompressor.dev/compression-benchmark](https://filecompressor.dev/compression-benchmark)
+## 3. Real Office Software Opening Verification (`LibreOffice 26.2.7.3` — 3/3 PASS)
+
+Full JSON: [`benchmarks/office-open-verification-report.json`](./benchmarks/office-open-verification-report.json) · Script: [`scripts/verify-office-open.mjs`](./scripts/verify-office-open.mjs)
+
+Spec-compliant ECMA-376 `.docx`, `.pptx`, and `.xlsx` fixtures with embedded high-res JPEG/PNG media, tables, speaker notes, and Excel formulas (`=SUM(B2:B4)`) are compressed live on `https://filecompressor.dev`, validated via `python-docx` / `python-pptx` / `openpyxl`, and opened/converted cleanly in **LibreOffice `26.2.7.3`** in CI:
+
+| Format | Route | Original → Compressed | Savings | OOXML Parser Reload | Real Office Opening (`LibreOffice 26.2.7.3`) |
+|---|---|---:|---:|---|---|
+| **Word (`.docx`)** | `/compress-docx` | `1.48 MB → 88.7 KB` | **−94.2%** | PASS (`6 paragraphs, 1 table`) | **PASS** — Writer rendered 2 pages, all tokens intact |
+| **PowerPoint (`.pptx`)** | `/compress-pptx` | `1.48 MB → 82.6 KB` | **−94.6%** | PASS (`3 slides, speaker notes intact`) | **PASS** — Impress rendered 3 slides, all titles intact |
+| **Excel (`.xlsx`)** | `/compress-xlsx` | `1.45 MB → 51.3 KB` | **−96.6%** | PASS (`=SUM(B2:B4)`, `2 images`) | **PASS** — Calc evaluated `=SUM(B2:B4)` → `720`, rendered 2 pages |
+
+*Honest note: LibreOffice `26.2.7.3` (Writer, Calc, Impress) and strict ECMA-376 parsers verify all 3 formats in public CI; interactive verification in proprietary Microsoft 365 desktop Word/Excel/PowerPoint remains welcome from community reviewers.*
+
+---
+
+## 4. Reproducible Benchmark Suite (`fc-bench-v2`, 6 Files / 15 Passes)
+
+Full JSON: [`benchmarks/fc-bench-v2-chrome-results.json`](./benchmarks/fc-bench-v2-chrome-results.json) · Live runner & corpus `.zip`: [filecompressor.dev/compression-benchmark](https://filecompressor.dev/compression-benchmark)
 
 | Test File | Engine / Mode | Original → Compressed | Savings | Fidelity / Notes |
 |---|---|---:|---:|---|
@@ -65,21 +92,33 @@ Full JSON: [`benchmarks/fc-bench-v2-chrome-results.json`](./benchmarks/fc-bench-
 
 ---
 
-## Native OOXML Office Compression Architecture
+## 5. Matched-Quality Competitor Comparison (`2026-11-30`)
 
-Instead of wrapping `.pptx`, `.docx`, or `.xlsx` inside an outer `.zip`, FileCompressor unpacks the OOXML archive locally in the browser using `fflate@0.8.2`, optimizes embedded JPEG and PNG images inside `ppt/media/`, `word/media/`, or `xl/media/` using MozJPEG WASM and ImageQuant + OxiPNG WASM while preserving filenames, dimensions, and formats, and repacks a directly editable `.pptx`, `.docx`, or `.xlsx` file.
+Full JSON: [`benchmarks/competitor-matched-quality-2026-11-30.json`](./benchmarks/competitor-matched-quality-2026-11-30.json) — exact same downloaded `fc-bench-v2` corpus files tested via public free web interfaces on `2026-11-30` with full-frame RGB PSNR (dB), alpha check, and poppler `pdfinfo`/`pdftotext`/`pdfimages`:
 
-Safety guards (unit-tested in `test/ooxml-compressor.test.mjs`):
-- All XML, layouts, styles, animations, speaker notes, formulas, charts, VBA macros, and non-JPG/PNG assets are copied byte-for-byte untouched.
-- Digitally signed (`_xmlsignatures/`) and OLE2 encrypted documents are skipped cleanly untouched.
-- ZIP-bomb / oversized unpacked byte guards prevent browser tab OOM.
-- No-bloat retention guard returns the original file untouched if total archive size does not decrease.
+| Corpus File | Tool & Mode | Upload? | Output Size | Savings | Measured Fidelity / Integrity |
+|---|---|---|---:|---:|---|
+| `bench-photo-1600x1066.jpg` (`635.8 KB`) | **FileCompressor · MozJPEG Q76** | No | **69.7 KB** | **−89.0%** | **35.86 dB** PSNR |
+| `bench-photo-1600x1066.jpg` (`635.8 KB`) | Squoosh · MozJPEG Q76 | No | 76.2 KB | −88.0% | 35.96 dB PSNR |
+| `bench-photo-1600x1066.jpg` (`635.8 KB`) | **FileCompressor · MozJPEG Q90** *(TinyPNG PSNR match)* | No | **259.2 KB** | **−59.2%** | **37.75 dB** PSNR |
+| `bench-photo-1600x1066.jpg` (`635.8 KB`) | TinyPNG (auto preset) | Yes | 268.2 KB | −57.8% | 37.82 dB PSNR |
+| `bench-photo-1600x1066.jpg` (`635.8 KB`) | **FileCompressor · libwebp Q76 (method 6)** | No | **52.1 KB** | **−91.8%** | **35.73 dB** PSNR |
+| `bench-photo-1600x1066.jpg` (`635.8 KB`) | Squoosh · WebP Q76 (effort 4) | No | 87.2 KB | −86.3% | 36.02 dB PSNR |
+| `bench-ui-1600x1066.png` (`159.1 KB`) | **FileCompressor · ImageQuant + OxiPNG Q76** | No | **42.3 KB** | **−73.4%** | **62.68 dB** PSNR · Alpha intact |
+| `bench-ui-1600x1066.png` (`159.1 KB`) | Squoosh · OxiPNG + Palette (256 colors) | No | 43.4 KB | −72.7% | 65.51 dB PSNR · Alpha intact |
+| `bench-ui-1600x1066.png` (`159.1 KB`) | TinyPNG (auto preset) | Yes | 37.0 KB | −76.7% | 57.13 dB PSNR · Alpha intact |
+| `bench-ui-1600x1066.png` (`159.1 KB`) | **FileCompressor · OxiPNG Lossless (Q100)** | No | **87.5 KB** | **−45.0%** | **100% pixel-lossless** · Alpha intact |
+| `bench-ui-1600x1066.png` (`159.1 KB`) | Squoosh · OxiPNG Lossless (effort 2) | No | 87.9 KB | −44.8% | Near-lossless · Alpha intact |
+| `bench-report-4pages.pdf` (`1.17 MB`) | **FileCompressor · PDF Balanced** | No | **174.7 KB** | **−85.4%** | **211–218 PPI** kept · Text selectable |
+| `bench-report-4pages.pdf` (`1.17 MB`) | PDF24 web (144 DPI / Q75) | Yes | 187.6 KB | −84.3% | 144 PPI · Text selectable |
+| `bench-report-4pages.pdf` (`1.17 MB`) | iLovePDF web (Recommended) | Yes | 123.1 KB | −89.7% | 150 PPI · Text selectable |
+| `bench-report-4pages.pdf` (`1.17 MB`) | **FileCompressor · PDF Strong** | No | **105.0 KB** | **−91.2%** | **150 PPI** photos / **218 PPI** UI · Text selectable |
 
 ---
 
 ## Run Locally
 
-Requires **Node.js 22+**:
+Requires **Node.js 22+** (and Python 3.10+ + LibreOffice for `verify:office-open`):
 
 ```bash
 git clone https://github.com/guyuedumingx/filecompressor.git
@@ -87,37 +126,13 @@ cd filecompressor
 npm install
 npx playwright install chromium firefox webkit
 
-# 1. Run pure OOXML Office unit tests (no browser required)
-npm run test:ooxml
-
-# 2. Run automated Playwright Zero-Upload Privacy Verification against live site
-npm run verify:privacy
-
-# 3. Run automated Playwright Multi-Browser Compatibility Suite (Chromium, Firefox, WebKit)
-npm run verify:compat
-
-# 4. Run local Headless Chrome benchmark harness
-npm run benchmark
+npm run test:ooxml        # Pure OOXML Office unit tests
+npm run verify:privacy    # Automated Playwright Zero-Upload Privacy Audit
+npm run verify:compat     # Multi-Browser Compatibility (Chromium, Firefox, WebKit)
+npm run verify:edge       # Microsoft Edge Compatibility (requires Edge installed)
+npm run verify:office-open # Live DOCX/PPTX/XLSX compression + LibreOffice open check
+npm run benchmark         # Local Headless Chrome benchmark harness
 ```
-
----
-
-## Honest Product Boundaries
-
-- **Video & audio not currently supported:** FileCompressor currently specializes in PDF, image, native Office (PPTX/DOCX/XLSX), and ZIP compression. Video and audio recompression (MP4, MOV, MP3, WAV) are omitted to keep initial load fast and avoid heavy client-side media transcoding memory overhead.
-- **Zero File Uploads vs. Zero Network Requests:** Loading the site makes read-only `GET` fetches for HTML/CSS/JS, the `Inter` font, lazy-loaded WASM codecs on `cdn.jsdelivr.net`, and lightweight anonymous aggregate telemetry (`in.pvuv.ai`, GA4, Cloudflare RUM) carrying zero file bytes or filenames.
-- **PDF selectable text:** `Balanced`, `Strong`, `Lossless`, and default `Target size` modes keep vector text selectable. Only opt-in `Scan extreme` / scan fallback modes rasterize pages.
-- **Encrypted & signed files:** Password-protected PDFs/Office files must be unlocked first; digitally signed Office packages are skipped automatically and digitally signed PDFs lose signature validity if rewritten.
-- **Browser RAM limits:** Up to 100 MB per PDF/Office file, 50 MB per image, 40 files per batch (keep mobile PDFs ≤ 40 MB and batches to 5–15 files).
-
----
-
-## Live Specialized Tools on FileCompressor.dev
-
-- **Core & Verification:** [All-in-One Compressor](https://filecompressor.dev/) · [Privacy Verification](https://filecompressor.dev/privacy-verification) · [Browser Compatibility](https://filecompressor.dev/browser-compatibility) · [Compression Benchmarks](https://filecompressor.dev/compression-benchmark) · [2026 Comparison](https://filecompressor.dev/best-free-online-file-compressors)
-- **Native Office OOXML:** [Compress PowerPoint (.pptx)](https://filecompressor.dev/compress-pptx) · [Compress Word (.docx)](https://filecompressor.dev/compress-docx) · [Compress Excel (.xlsx)](https://filecompressor.dev/compress-xlsx)
-- **PDF Compression & Workflows:** [Reduce PDF Size](https://filecompressor.dev/pdf) · [PDF Size Analyzer](https://filecompressor.dev/pdf-size-analyzer) · [Compress Scanned PDF](https://filecompressor.dev/compress-scanned-pdf) · [ATS-Safe Resume PDF](https://filecompressor.dev/compress-resume-pdf) · [Split & Compress PDF](https://filecompressor.dev/split-and-compress-pdf) · [200 KB](https://filecompressor.dev/compress-pdf-to-200kb) · [300 KB](https://filecompressor.dev/compress-pdf-to-300kb) · [500 KB](https://filecompressor.dev/compress-pdf-to-500kb) · [1 MB](https://filecompressor.dev/compress-pdf-to-1mb) · [2 MB](https://filecompressor.dev/compress-pdf-to-2mb)
-- **Image & Workflow Tools:** [Compress Image](https://filecompressor.dev/compress-image) · [100 KB](https://filecompressor.dev/compress-image-to-100kb) · [200 KB](https://filecompressor.dev/compress-image-to-200kb) · [500 KB](https://filecompressor.dev/compress-image-to-500kb) · [Lossless](https://filecompressor.dev/lossless-image-compressor) · [Batch ZIP](https://filecompressor.dev/batch-image-compressor) · [Email](https://filecompressor.dev/compress-files-for-email) · [Discord & WhatsApp](https://filecompressor.dev/compress-files-for-discord-whatsapp) · [Offline Mode](https://filecompressor.dev/offline-file-compressor) · [Private Mode](https://filecompressor.dev/private-file-compressor)
 
 ## License
 

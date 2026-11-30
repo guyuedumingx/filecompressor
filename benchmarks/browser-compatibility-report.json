@@ -1,13 +1,13 @@
 {
   "auditedUrl": "https://filecompressor.dev",
-  "testedAt": "2026-11-30T04:02:39.207Z",
+  "testedAt": "2026-11-30T07:03:08.443Z",
   "testedDate": "2026-11-30",
+  "platform": "linux",
   "testMethod": "Playwright automated multi-engine verification (Chromium, Firefox, WebKit)",
   "summary": {
     "passed": 18,
     "total": 18,
     "unverifiedDevices": [
-      "Edge (Windows)",
       "iPhone Safari (physical iOS)",
       "Android Chrome (physical Android)"
     ]
@@ -15,129 +15,132 @@
   "matrix": [
     {
       "browser": "Chromium",
+      "platform": "linux",
       "engineVersion": "159.0.8154.6",
       "tested": true,
       "checks": {
         "pdf": {
           "pass": true,
-          "ms": 12783,
+          "ms": 1077,
           "detail": "492932 B -> 81479 B · 2 pages & selectable text preserved",
           "errors": []
         },
         "jpeg": {
           "pass": true,
-          "ms": 10840,
+          "ms": 762,
           "detail": "490924 B -> 96966 B (valid JPEG)",
           "errors": []
         },
         "png": {
           "pass": true,
-          "ms": 11884,
-          "detail": "22090 B -> 5064 B (alpha transparency preserved)",
+          "ms": 1203,
+          "detail": "22080 B -> 4379 B (alpha transparency preserved)",
           "errors": []
         },
         "webp": {
           "pass": true,
-          "ms": 12661,
+          "ms": 2380,
           "detail": "490924 B -> 180414 B (valid WebP)",
           "errors": []
         },
         "batch": {
           "pass": true,
-          "ms": 15547,
-          "detail": "3 mixed files bundled into 183857 B local ZIP",
+          "ms": 1702,
+          "detail": "3 mixed files bundled into 183172 B local ZIP",
           "errors": []
         },
         "office": {
           "pass": true,
-          "ms": 13878,
-          "detail": "Native .pptx/.docx/.xlsx preserved (513926 B -> 86169 B PPTX)",
+          "ms": 2145,
+          "detail": "Native Office preserved (PPTX 513916 B -> 85484 B · DOCX 491519 B -> 80788 B · XLSX 22807 B -> 5106 B)",
           "errors": []
         }
       }
     },
     {
       "browser": "Firefox",
+      "platform": "linux",
       "engineVersion": "159.0",
       "tested": true,
       "checks": {
         "pdf": {
           "pass": true,
-          "ms": 14566,
+          "ms": 2072,
           "detail": "492932 B -> 81479 B · 2 pages & selectable text preserved",
           "errors": []
         },
         "jpeg": {
           "pass": true,
-          "ms": 11030,
+          "ms": 1125,
           "detail": "490924 B -> 96966 B (valid JPEG)",
           "errors": []
         },
         "png": {
           "pass": true,
-          "ms": 12043,
-          "detail": "22090 B -> 5064 B (alpha transparency preserved)",
+          "ms": 1525,
+          "detail": "22080 B -> 4379 B (alpha transparency preserved)",
           "errors": []
         },
         "webp": {
           "pass": true,
-          "ms": 12337,
+          "ms": 2745,
           "detail": "490924 B -> 180414 B (valid WebP)",
           "errors": []
         },
         "batch": {
           "pass": true,
-          "ms": 14195,
-          "detail": "3 mixed files bundled into 183857 B local ZIP",
+          "ms": 2409,
+          "detail": "3 mixed files bundled into 183172 B local ZIP",
           "errors": []
         },
         "office": {
           "pass": true,
-          "ms": 14455,
-          "detail": "Native .pptx/.docx/.xlsx preserved (513926 B -> 86169 B PPTX)",
+          "ms": 3246,
+          "detail": "Native Office preserved (PPTX 513916 B -> 85484 B · DOCX 491519 B -> 80788 B · XLSX 22807 B -> 5106 B)",
           "errors": []
         }
       }
     },
     {
       "browser": "WebKit",
+      "platform": "linux",
       "engineVersion": "27.2",
       "tested": true,
       "checks": {
         "pdf": {
           "pass": true,
-          "ms": 11372,
-          "detail": "492932 B -> 81441 B · 2 pages & selectable text preserved",
+          "ms": 6292,
+          "detail": "492932 B -> 81479 B · 2 pages & selectable text preserved",
           "errors": []
         },
         "jpeg": {
           "pass": true,
-          "ms": 10066,
-          "detail": "490924 B -> 96998 B (valid JPEG)",
+          "ms": 1403,
+          "detail": "490924 B -> 96966 B (valid JPEG)",
           "errors": []
         },
         "png": {
           "pass": true,
-          "ms": 11604,
-          "detail": "22090 B -> 5064 B (alpha transparency preserved)",
+          "ms": 1790,
+          "detail": "22080 B -> 4379 B (alpha transparency preserved)",
           "errors": []
         },
         "webp": {
           "pass": true,
-          "ms": 11750,
-          "detail": "490924 B -> 181396 B (valid WebP)",
+          "ms": 3464,
+          "detail": "490924 B -> 180414 B (valid WebP)",
           "errors": []
         },
         "batch": {
           "pass": true,
-          "ms": 12490,
-          "detail": "3 mixed files bundled into 183851 B local ZIP",
+          "ms": 2492,
+          "detail": "3 mixed files bundled into 183172 B local ZIP",
           "errors": []
         },
         "office": {
           "pass": true,
-          "ms": 12651,
-          "detail": "Native .pptx/.docx/.xlsx preserved (513926 B -> 86131 B PPTX)",
+          "ms": 3951,
+          "detail": "Native Office preserved (PPTX 513916 B -> 85484 B · DOCX 491519 B -> 80788 B · XLSX 22807 B -> 5106 B)",
           "errors": []
         }
       }

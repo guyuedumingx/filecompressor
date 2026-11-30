@@ -1,0 +1,61 @@
+{
+  "auditedUrl": "https://filecompressor.dev",
+  "testedAt": "2026-11-30T07:02:34.579Z",
+  "testedDate": "2026-11-30",
+  "platform": "win32",
+  "testMethod": "Playwright automated multi-engine verification (Microsoft Edge)",
+  "summary": {
+    "passed": 6,
+    "total": 6,
+    "unverifiedDevices": [
+      "iPhone Safari (physical iOS)",
+      "Android Chrome (physical Android)"
+    ]
+  },
+  "matrix": [
+    {
+      "browser": "Microsoft Edge",
+      "platform": "win32",
+      "engineVersion": "158.0.4370.33",
+      "tested": true,
+      "checks": {
+        "pdf": {
+          "pass": true,
+          "ms": 4539,
+          "detail": "492932 B -> 81479 B · 2 pages & selectable text preserved",
+          "errors": []
+        },
+        "jpeg": {
+          "pass": true,
+          "ms": 1634,
+          "detail": "490924 B -> 96966 B (valid JPEG)",
+          "errors": []
+        },
+        "png": {
+          "pass": true,
+          "ms": 1759,
+          "detail": "21888 B -> 4277 B (alpha transparency preserved)",
+          "errors": []
+        },
+        "webp": {
+          "pass": true,
+          "ms": 3959,
+          "detail": "490924 B -> 180414 B (valid WebP)",
+          "errors": []
+        },
+        "batch": {
+          "pass": true,
+          "ms": 2597,
+          "detail": "3 mixed files bundled into 183070 B local ZIP",
+          "errors": []
+        },
+        "office": {
+          "pass": true,
+          "ms": 3149,
+          "detail": "Native Office preserved (PPTX 513724 B -> 85382 B · DOCX 491519 B -> 80788 B · XLSX 22615 B -> 5004 B)",
+          "errors": []
+        }
+      }
+    }
+  ]
+}

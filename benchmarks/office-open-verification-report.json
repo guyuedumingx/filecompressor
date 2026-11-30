@@ -1,0 +1,94 @@
+{
+  "auditedUrl": "https://filecompressor.dev",
+  "testedAt": "2026-11-30T07:03:05.006Z",
+  "testedDate": "2026-11-30",
+  "platform": "linux",
+  "officeSuiteDetected": "LibreOffice 26.2.7.3 620(Build:3)",
+  "pageErrors": [],
+  "allPassed": true,
+  "results": [
+    {
+      "format": "DOCX",
+      "route": "/compress-docx",
+      "originalBytes": 1556199,
+      "compressedBytes": 90822,
+      "savingsPct": 94.2,
+      "outputFilename": "real-report.docx",
+      "xmlIntact": true,
+      "formulaPreserved": null,
+      "ooxmlParserCheck": {
+        "ok": true,
+        "paragraphs": 6,
+        "tables": 1
+      },
+      "libreOfficeCheck": {
+        "tested": true,
+        "pass": true,
+        "suiteVersion": "LibreOffice 26.2.7.3 620(Build:3)",
+        "renderedPages": 2,
+        "verifiedTokens": [
+          "FILECOMPRESSOR_DOCX_VERIFY_TOKEN_2026",
+          "Upload Bytes",
+          "Native Format"
+        ],
+        "pdfBytes": 129681
+      },
+      "pass": true
+    },
+    {
+      "format": "PPTX",
+      "route": "/compress-pptx",
+      "originalBytes": 1553840,
+      "compressedBytes": 84534,
+      "savingsPct": 94.6,
+      "outputFilename": "real-deck.pptx",
+      "xmlIntact": true,
+      "formulaPreserved": null,
+      "ooxmlParserCheck": {
+        "ok": true,
+        "slides": 3,
+        "notesIntact": true
+      },
+      "libreOfficeCheck": {
+        "tested": true,
+        "pass": true,
+        "suiteVersion": "LibreOffice 26.2.7.3 620(Build:3)",
+        "renderedPages": 3,
+        "verifiedTokens": [
+          "Slide 1 Photo Audit",
+          "Slide 2 Chart Audit",
+          "Slide 3 Summary Audit"
+        ],
+        "pdfBytes": 117720
+      },
+      "pass": true
+    },
+    {
+      "format": "XLSX",
+      "route": "/compress-xlsx",
+      "originalBytes": 1524991,
+      "compressedBytes": 52536,
+      "savingsPct": 96.6,
+      "outputFilename": "real-workbook.xlsx",
+      "xmlIntact": true,
+      "formulaPreserved": true,
+      "ooxmlParserCheck": {
+        "ok": true,
+        "formula": "=SUM(B2:B4)",
+        "images": 2
+      },
+      "libreOfficeCheck": {
+        "tested": true,
+        "pass": true,
+        "suiteVersion": "LibreOffice 26.2.7.3 620(Build:3)",
+        "renderedPages": 2,
+        "verifiedTokens": [
+          "FILECOMPRESSOR_XLSX_FORMULA_2026",
+          "720"
+        ],
+        "pdfBytes": 186621
+      },
+      "pass": true
+    }
+  ]
+}
