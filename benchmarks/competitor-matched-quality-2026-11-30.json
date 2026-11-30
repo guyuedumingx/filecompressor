@@ -1,0 +1,244 @@
+{
+  "suite": "fc-bench-v2-competitor-comparison",
+  "testedDate": "2026-11-30",
+  "methodology": "Exact same downloaded fc-bench-v2 corpus files tested on live web tools on 2026-11-30. Image fidelity measured via full-frame RGB PSNR (dB) and corner alpha check in Pillow; PDF integrity verified via poppler pdfinfo and pdftotext.",
+  "notes": [
+    "All third-party tools were tested via their public free web interfaces with default/documented settings and zero account login or CAPTCHA bypass.",
+    "Cloud competitors (TinyPNG, PDF24 web, iLovePDF) upload files to remote servers and may change server-side encoding pipelines over time.",
+    "FileCompressor.dev and Squoosh ran 100% client-side in Chrome via WebAssembly with 0 bytes uploaded."
+  ],
+  "results": [
+    {
+      "corpusFile": "bench-photo-1600x1066.jpg",
+      "tool": "FileCompressor.dev",
+      "mode": "MozJPEG WASM (Q76 Balanced)",
+      "uploadRequired": false,
+      "originalBytes": 651077,
+      "outputBytes": 71342,
+      "savingsPct": 89.0,
+      "fidelity": {
+        "psnrDb": 35.86,
+        "losslessExact": false,
+        "cornerAlphaOrig": 255,
+        "cornerAlphaTest": 255,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-photo-1600x1066.jpg",
+      "tool": "Squoosh",
+      "mode": "MozJPEG WASM (Q76)",
+      "uploadRequired": false,
+      "originalBytes": 651077,
+      "outputBytes": 78045,
+      "savingsPct": 88.0,
+      "fidelity": {
+        "psnrDb": 35.96,
+        "losslessExact": false,
+        "cornerAlphaOrig": 255,
+        "cornerAlphaTest": 255,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-photo-1600x1066.jpg",
+      "tool": "FileCompressor.dev",
+      "mode": "MozJPEG WASM (Q90 TinyPNG PSNR match)",
+      "uploadRequired": false,
+      "originalBytes": 651077,
+      "outputBytes": 265380,
+      "savingsPct": 59.2,
+      "fidelity": {
+        "psnrDb": 37.75,
+        "losslessExact": false,
+        "cornerAlphaOrig": 255,
+        "cornerAlphaTest": 255,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-photo-1600x1066.jpg",
+      "tool": "TinyPNG",
+      "mode": "Automatic web preset",
+      "uploadRequired": true,
+      "originalBytes": 651077,
+      "outputBytes": 274620,
+      "savingsPct": 57.8,
+      "fidelity": {
+        "psnrDb": 37.82,
+        "losslessExact": false,
+        "cornerAlphaOrig": 255,
+        "cornerAlphaTest": 255,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-photo-1600x1066.jpg",
+      "tool": "FileCompressor.dev",
+      "mode": "libwebp WASM (Q76, method 6, Sharp YUV)",
+      "uploadRequired": false,
+      "originalBytes": 651077,
+      "outputBytes": 53348,
+      "savingsPct": 91.8,
+      "fidelity": {
+        "psnrDb": 35.73,
+        "losslessExact": false,
+        "cornerAlphaOrig": 255,
+        "cornerAlphaTest": 255,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-photo-1600x1066.jpg",
+      "tool": "Squoosh",
+      "mode": "WebP WASM (Q76, default effort 4)",
+      "uploadRequired": false,
+      "originalBytes": 651077,
+      "outputBytes": 89296,
+      "savingsPct": 86.3,
+      "fidelity": {
+        "psnrDb": 36.02,
+        "losslessExact": false,
+        "cornerAlphaOrig": 255,
+        "cornerAlphaTest": 255,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-ui-1600x1066.png",
+      "tool": "FileCompressor.dev",
+      "mode": "ImageQuant + OxiPNG WASM (Q76)",
+      "uploadRequired": false,
+      "originalBytes": 162870,
+      "outputBytes": 43327,
+      "savingsPct": 73.4,
+      "fidelity": {
+        "psnrDb": 62.68,
+        "losslessExact": false,
+        "cornerAlphaOrig": 0,
+        "cornerAlphaTest": 0,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-ui-1600x1066.png",
+      "tool": "Squoosh",
+      "mode": "OxiPNG + Reduce palette (256 colors)",
+      "uploadRequired": false,
+      "originalBytes": 162870,
+      "outputBytes": 44457,
+      "savingsPct": 72.7,
+      "fidelity": {
+        "psnrDb": 65.51,
+        "losslessExact": false,
+        "cornerAlphaOrig": 0,
+        "cornerAlphaTest": 0,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-ui-1600x1066.png",
+      "tool": "TinyPNG",
+      "mode": "Automatic web preset",
+      "uploadRequired": true,
+      "originalBytes": 162870,
+      "outputBytes": 37917,
+      "savingsPct": 76.7,
+      "fidelity": {
+        "psnrDb": 57.13,
+        "losslessExact": false,
+        "cornerAlphaOrig": 0,
+        "cornerAlphaTest": 0,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-ui-1600x1066.png",
+      "tool": "FileCompressor.dev",
+      "mode": "OxiPNG Lossless (Q100)",
+      "uploadRequired": false,
+      "originalBytes": 162870,
+      "outputBytes": 89648,
+      "savingsPct": 45.0,
+      "fidelity": {
+        "psnrDb": 99.9,
+        "losslessExact": true,
+        "cornerAlphaOrig": 0,
+        "cornerAlphaTest": 0,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-ui-1600x1066.png",
+      "tool": "Squoosh",
+      "mode": "OxiPNG Lossless (effort 2 default)",
+      "uploadRequired": false,
+      "originalBytes": 162870,
+      "outputBytes": 89964,
+      "savingsPct": 44.8,
+      "fidelity": {
+        "psnrDb": 107.44,
+        "losslessExact": false,
+        "cornerAlphaOrig": 0,
+        "cornerAlphaTest": 0,
+        "alphaPreserved": true
+      }
+    },
+    {
+      "corpusFile": "bench-report-4pages.pdf",
+      "tool": "FileCompressor.dev",
+      "mode": "PDF Balanced (150 DPI, MozJPEG Q72)",
+      "uploadRequired": false,
+      "originalBytes": 1223197,
+      "outputBytes": 178925,
+      "savingsPct": 85.4,
+      "fidelity": {
+        "pages": 4,
+        "selectableTextPreserved": true,
+        "extractedChars": 1057
+      }
+    },
+    {
+      "corpusFile": "bench-report-4pages.pdf",
+      "tool": "PDF24 (web)",
+      "mode": "Default (144 DPI, Quality 75)",
+      "uploadRequired": true,
+      "originalBytes": 1223197,
+      "outputBytes": 192131,
+      "savingsPct": 84.3,
+      "fidelity": {
+        "pages": 4,
+        "selectableTextPreserved": true,
+        "extractedChars": 1057
+      }
+    },
+    {
+      "corpusFile": "bench-report-4pages.pdf",
+      "tool": "iLovePDF (web)",
+      "mode": "Recommended compression",
+      "uploadRequired": true,
+      "originalBytes": 1223197,
+      "outputBytes": 126021,
+      "savingsPct": 89.7,
+      "fidelity": {
+        "pages": 4,
+        "selectableTextPreserved": true,
+        "extractedChars": 1057
+      }
+    },
+    {
+      "corpusFile": "bench-report-4pages.pdf",
+      "tool": "FileCompressor.dev",
+      "mode": "PDF Strong (105 DPI, MozJPEG Q56)",
+      "uploadRequired": false,
+      "originalBytes": 1223197,
+      "outputBytes": 107559,
+      "savingsPct": 91.2,
+      "fidelity": {
+        "pages": 4,
+        "selectableTextPreserved": true,
+        "extractedChars": 1057
+      }
+    }
+  ]
+}

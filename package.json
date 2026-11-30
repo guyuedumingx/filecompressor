@@ -1,7 +1,7 @@
 {
   "name": "filecompressor",
-  "version": "2.0.0",
-  "description": "Zero-upload browser-side WebAssembly compression engine (MozJPEG, ImageQuant+OxiPNG, libwebp, AVIF, pdf-lib target-size search, native OOXML Office compression, fflate ZIP), reproducible benchmarks (fc-bench-v2), and automated Playwright privacy & multi-browser verification suites for filecompressor.dev.",
+  "version": "2.1.0",
+  "description": "Zero-upload browser-side WebAssembly compression engine (MozJPEG, ImageQuant+OxiPNG, libwebp, AVIF, pdf-lib target-size search, native OOXML Office compression, fflate ZIP), reproducible benchmarks (fc-bench-v2 + matched-quality competitor audit), and automated Playwright privacy, multi-browser (Chromium, Firefox, WebKit, Windows Edge) & LibreOffice verification suites for filecompressor.dev.",
   "type": "module",
   "homepage": "https://filecompressor.dev/",
   "repository": {
@@ -13,7 +13,9 @@
     "benchmark": "node scripts/run-chrome-benchmark.mjs",
     "test:ooxml": "node --test test/ooxml-compressor.test.mjs",
     "verify:privacy": "node scripts/verify-privacy.mjs --out benchmarks/privacy-verification-report.json",
-    "verify:compat": "node scripts/verify-compatibility.mjs --include-office --out benchmarks/browser-compatibility-report.json"
+    "verify:compat": "node scripts/verify-compatibility.mjs --include-office --out benchmarks/browser-compatibility-report.json",
+    "verify:edge": "node scripts/verify-compatibility.mjs --browsers msedge --include-office --out benchmarks/windows-edge-report.json",
+    "verify:office-open": "node scripts/verify-office-open.mjs --out benchmarks/office-open-verification-report.json"
   },
   "devDependencies": {
     "fflate": "^0.8.3",

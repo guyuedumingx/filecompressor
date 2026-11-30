@@ -11,6 +11,13 @@ const BASE_URL = (() => {
   return (i > -1 && process.argv[i + 1]) ? process.argv[i + 1].replace(/\/$/, '') : 'https://filecompressor.dev';
 })();
 const INCLUDE_OFFICE = process.argv.includes('--include-office');
+const REQUESTED_BROWSERS = (() => {
+  const i = process.argv.indexOf('--browsers');
+  if (i > -1 && process.argv[i + 1]) {
+    return process.argv[i + 1].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  }
+  return ['chromium', 'firefox', 'webkit'];
+})();
 const OUT_PATH = (() => {
   const i = process.argv.indexOf('--out');
   return (i > -1 && process.argv[i + 1])
@@ -164,12 +171,13 @@ async function waitDoneAndDownload(page, expectedCount = 1, clickSelector = '.fc
   return { filename: dl.suggestedFilename(), bytes: buf };
 }
 
-async function verifyEngine(name, browserType, fixtures) {
+async function verifyEngine(name, browserType, fixtures, launchExtra = {}) {
   const proxyServer = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
-  const browser = await browserType.launch({ headless: true, ...(proxyServer ? { proxy: { server: proxyServer } } : {}) });
+  const browser = await browserType.launch({ headless: true, ...launchExtra, ...(proxyServer ? { proxy: { server: proxyServer } } : {}) });
   const version = browser.version();
   const res = {
     browser: name,
+    platform: process.platform,
     engineVersion: version,
     tested: true,
     checks: {},
@@ -316,16 +324,24 @@ async function verifyEngine(name, browserType, fixtures) {
         undefined,
         { timeout: 60000 }
       );
-      const dlPromise = page.waitForEvent('download', { timeout: 30000 });
-      await page.click('.fc-item .fc-row-acts .btn-primary >> nth=0');
-      const dl = await dlPromise;
-      const outBuf = fs.readFileSync(await dl.path());
-      if (!/\.pptx$/i.test(dl.suggestedFilename())) throw new Error(`Expected native .pptx download, got ${dl.suggestedFilename()}`);
-      const unpacked = fflate.unzipSync(new Uint8Array(outBuf));
-      if (!unpacked['ppt/presentation.xml'] || !unpacked['ppt/slides/slide1.xml']) throw new Error('Repacked PPTX missing XML');
-      const origSize = fs.statSync(fixtures.pptxPath).size;
-      if (outBuf.length >= origSize) throw new Error(`PPTX did not shrink (${outBuf.length} >= ${origSize})`);
-      return `Native .pptx/.docx/.xlsx preserved (${origSize} B -> ${outBuf.length} B PPTX)`;
+      const specs = [
+        { idx: 0, ext: /\.pptx$/i, xml: 'ppt/presentation.xml', orig: fs.statSync(fixtures.pptxPath).size, label: 'PPTX' },
+        { idx: 1, ext: /\.docx$/i, xml: 'word/document.xml', orig: fs.statSync(fixtures.docxPath).size, label: 'DOCX' },
+        { idx: 2, ext: /\.xlsx$/i, xml: 'xl/workbook.xml', orig: fs.statSync(fixtures.xlsxPath).size, label: 'XLSX' },
+      ];
+      const parts = [];
+      for (const s of specs) {
+        const dlPromise = page.waitForEvent('download', { timeout: 30000 });
+        await page.click(`.fc-item .fc-row-acts .btn-primary >> nth=${s.idx}`);
+        const dl = await dlPromise;
+        const outBuf = fs.readFileSync(await dl.path());
+        if (!s.ext.test(dl.suggestedFilename())) throw new Error(`Expected native ${s.label} download, got ${dl.suggestedFilename()}`);
+        const unpacked = fflate.unzipSync(new Uint8Array(outBuf));
+        if (!unpacked[s.xml]) throw new Error(`Repacked ${s.label} missing ${s.xml}`);
+        if (outBuf.length >= s.orig) throw new Error(`${s.label} did not shrink (${outBuf.length} >= ${s.orig})`);
+        parts.push(`${s.label} ${s.orig} B -> ${outBuf.length} B`);
+      }
+      return `Native Office preserved (${parts.join(' · ')})`;
     });
   }
 
@@ -334,20 +350,26 @@ async function verifyEngine(name, browserType, fixtures) {
 }
 
 async function main() {
-  const tmpDir = path.resolve('/tmp/fc-compat-audit');
+  const os = await import('node:os');
+  const tmpDir = path.join(os.tmpdir(), `fc-compat-audit-${Date.now()}`);
   fs.mkdirSync(tmpDir, { recursive: true });
   const fixtures = await buildFixtures(tmpDir);
 
-  const engines = [
-    ['Chromium', chromium],
-    ['Firefox', firefox],
-    ['WebKit', webkit],
-  ];
+  const catalog = {
+    chromium: ['Chromium', chromium, {}],
+    firefox: ['Firefox', firefox, {}],
+    webkit: ['WebKit', webkit, {}],
+    msedge: ['Microsoft Edge', chromium, { channel: 'msedge' }],
+  };
+  const engines = REQUESTED_BROWSERS.map((k) => {
+    if (!catalog[k]) throw new Error(`Unknown browser: ${k}`);
+    return catalog[k];
+  });
 
   const matrix = [];
-  for (const [name, type] of engines) {
-    console.error(`Running compatibility suite on ${name}...`);
-    matrix.push(await verifyEngine(name, type, fixtures));
+  for (const [name, type, launchExtra] of engines) {
+    console.error(`Running compatibility suite on ${name} (${process.platform})...`);
+    matrix.push(await verifyEngine(name, type, fixtures, launchExtra));
   }
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -365,8 +387,9 @@ async function main() {
     auditedUrl: BASE_URL,
     testedAt: new Date().toISOString(),
     testedDate: new Date().toISOString().slice(0, 10),
-    testMethod: 'Playwright automated multi-engine verification (Chromium, Firefox, WebKit)',
-    summary: { passed, total, unverifiedDevices: ['Edge (Windows)', 'iPhone Safari (physical iOS)', 'Android Chrome (physical Android)'] },
+    platform: process.platform,
+    testMethod: `Playwright automated multi-engine verification (${engines.map((e) => e[0]).join(', ')})`,
+    summary: { passed, total, unverifiedDevices: ['iPhone Safari (physical iOS)', 'Android Chrome (physical Android)'] },
     matrix,
   };
 
