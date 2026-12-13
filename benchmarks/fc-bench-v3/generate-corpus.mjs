@@ -275,7 +275,10 @@ async function buildAcademicPaper(id, opts) {
         const rng = createRng(opts.seed + p * 31);
         const pts = [];
         for (let i = 0; i < 28; i++) {
-          pts.push({ x: gx + 18 + rng() * (gw - 36), y: gy + 18 + rng() * (gh - 36) });
+          pts.push({
+            x: Math.round((gx + 18 + rng() * (gw - 36)) * 100) / 100,
+            y: Math.round((gy + 18 + rng() * (gh - 36)) * 100) / 100,
+          });
         }
         for (let i = 0; i < pts.length; i++) {
           for (let j = i + 1; j < Math.min(pts.length, i + 6); j++) {

@@ -4,7 +4,7 @@
   "generatedWith": "pure-js deterministic (pdf-lib@1.17.1 + @pdf-lib/fontkit@1.1.1 + jpeg-js@0.4.4 + fflate@0.8.3)",
   "totalStandardFiles": 35,
   "totalCategories": 8,
-  "totalStandardBytes": 116416628,
+  "totalStandardBytes": 116271167,
   "categoryCounts": {
     "text-legal": 5,
     "academic-vector": 5,
@@ -117,11 +117,11 @@
         "uri-links",
         "internal-links"
       ],
-      "bytes": 174927,
+      "bytes": 136478,
       "pages": 8,
       "extractedTextChars": 10000,
       "qpdfCheckExit": 0,
-      "sha256": "0cdb4ecf0c52fb77121db722e71dc9d1dcd0474f47c120993030b931d14bf9ed"
+      "sha256": "3133983eeb98163bc4e0f92ebe21299b6e621e56c13490d70891f4edf16a72fe"
     },
     {
       "id": "07",
@@ -136,11 +136,11 @@
         "vector-charts",
         "uri-links"
       ],
-      "bytes": 98666,
+      "bytes": 91544,
       "pages": 10,
       "extractedTextChars": 12397,
       "qpdfCheckExit": 0,
-      "sha256": "abb768a39396f20e561fa2da81166c6c1bcf965bee9ac72f00f11e7a1467edbe"
+      "sha256": "47db0403b018d8e62376cbe1ec27900a8b0164e974a9bb67567b2b9053b3b920"
     },
     {
       "id": "08",
@@ -155,11 +155,11 @@
         "math-unicode",
         "uri-links"
       ],
-      "bytes": 85449,
+      "bytes": 77363,
       "pages": 6,
       "extractedTextChars": 7480,
       "qpdfCheckExit": 0,
-      "sha256": "f8d82907af2c83a2985275041ea6db307c2a9edc5a1a321200180fab833d260b"
+      "sha256": "de9d681ef628bf43ed1e4ae89792519fb24ef16feb1ccf3cdcfdc1c90a6c8208"
     },
     {
       "id": "09",
@@ -174,11 +174,11 @@
         "uri-links",
         "internal-links"
       ],
-      "bytes": 232504,
+      "bytes": 178592,
       "pages": 12,
       "extractedTextChars": 14789,
       "qpdfCheckExit": 0,
-      "sha256": "91417270a5e4b9804b9e0a1a8e32b6de31df72211a3907dd3b2561d196201db7"
+      "sha256": "8233550ed1e9904503558177370bb1da6edb74bfc7ad59e18224cac8e2b47a49"
     },
     {
       "id": "10",
@@ -193,11 +193,11 @@
         "raster-figures",
         "uri-links"
       ],
-      "bytes": 742041,
+      "bytes": 739181,
       "pages": 8,
       "extractedTextChars": 9861,
       "qpdfCheckExit": 0,
-      "sha256": "89d2a51ba6079f9151b930a7062148103ff9d5a00b7b1638f453b120ac44345e"
+      "sha256": "d48d7010782b8602c89770b6674aecce5bb03c4f765b8b781bf72b2c04c4b153"
     },
     {
       "id": "11",
@@ -212,11 +212,11 @@
         "duplicate-xobjects",
         "vector-diagrams"
       ],
-      "bytes": 180671,
+      "bytes": 174550,
       "pages": 56,
       "extractedTextChars": 57305,
       "qpdfCheckExit": 0,
-      "sha256": "0a1c03fa50e3d42e504fc819dd21a44e2fb68f726a0a913a9b92cc8003a08ee5",
+      "sha256": "9b86a087e173669f7915f16bb327352f7aa09cbdf37b9c688ac1c3d892b34e7a",
       "expectedOutlines": 25
     },
     {
@@ -231,11 +231,11 @@
         "internal-goto-links",
         "code-blocks"
       ],
-      "bytes": 232316,
+      "bytes": 223317,
       "pages": 80,
       "extractedTextChars": 79318,
       "qpdfCheckExit": 0,
-      "sha256": "a6b5507f3752e133047718f0b71e8e8828e23961823780be90c015b51f81de50",
+      "sha256": "00a2302fd7036c36ba27c56e821ccdfbafde77a7abe1728e0f635dd2819cec0e",
       "expectedOutlines": 31
     },
     {
@@ -250,11 +250,11 @@
         "internal-goto-links",
         "embedded-jpegs"
       ],
-      "bytes": 2049829,
+      "bytes": 2045779,
       "pages": 64,
       "extractedTextChars": 66017,
       "qpdfCheckExit": 0,
-      "sha256": "00b8e6f5786c12b20f938f9da9c58070dd86b176a9f89513221ba4cc2af24884",
+      "sha256": "01b42e50c38cfe3863f2f3b1bc5e9e01b94fcceec661a2610d8d8ace147023e9",
       "expectedOutlines": 25
     },
     {
@@ -269,11 +269,11 @@
         "internal-goto-links",
         "vector-text"
       ],
-      "bytes": 330436,
+      "bytes": 317091,
       "pages": 120,
       "extractedTextChars": 126415,
       "qpdfCheckExit": 0,
-      "sha256": "203476c98083e0e990a1cff9cc60e61ead4e4543ce253c38fd88fd840ff14287",
+      "sha256": "7f9cca42bba14c94c4b8e3d831968cb025d5c1034a77bf41d07d87b9d6bc87f4",
       "expectedOutlines": 37
     },
     {
@@ -290,11 +290,11 @@
         "duplicate-xobjects",
         "embedded-pngs"
       ],
-      "bytes": 1106115,
+      "bytes": 1103598,
       "pages": 52,
       "extractedTextChars": 51043,
       "qpdfCheckExit": 0,
-      "sha256": "4ca27ba5897cca16d3e17ac49b57fb8942efed2f0e4a1715b29198b9715e3e0f",
+      "sha256": "29f4a9a1ada362e5990395d1b193eff9f79bf21cde816f97562b9804719cafe0",
       "expectedOutlines": 19
     },
     {

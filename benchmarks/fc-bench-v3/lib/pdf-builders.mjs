@@ -567,7 +567,9 @@ export function drawInvisibleOcrLine(page, font, text, x, y, size = 10) {
 }
 
 // Draw vector coordinate chart (axes, gridlines, multi-series curves, legend)
+// Rounds coordinates to 2 decimal places so transcendental floats (Math.sin/exp) never differ by 1 ULP across arm64/x86_64.
 export function drawVectorChart(page, font, opts) {
+  const r2 = (v) => Math.round(v * 100) / 100;
   const { x, y, w, h, title, seed = 1, kind = 'line' } = opts;
   const rng = createRng(seed);
   // Frame & background
@@ -576,9 +578,9 @@ export function drawVectorChart(page, font, opts) {
   const px = x + 36, py = y + 26, pw = w - 50, ph = h - 50;
   // Gridlines
   for (let i = 0; i <= 4; i++) {
-    const gy = py + (ph * i) / 4;
+    const gy = r2(py + (ph * i) / 4);
     page.drawLine({ start: { x: px, y: gy }, end: { x: px + pw, y: gy }, thickness: 0.4, color: rgb(0.84, 0.87, 0.92) });
-    page.drawText(`${i * 25}`, { x: x + 8, y: gy - 3, size: 7, font, color: rgb(0.35, 0.4, 0.48) });
+    page.drawText(`${i * 25}`, { x: x + 8, y: r2(gy - 3), size: 7, font, color: rgb(0.35, 0.4, 0.48) });
   }
   // Axes
   page.drawLine({ start: { x: px, y: py }, end: { x: px + pw, y: py }, thickness: 1, color: rgb(0.2, 0.25, 0.35) });
@@ -586,23 +588,23 @@ export function drawVectorChart(page, font, opts) {
 
   if (kind === 'bar') {
     const bars = 10;
-    const bw = (pw / bars) * 0.62;
+    const bw = r2((pw / bars) * 0.62);
     for (let i = 0; i < bars; i++) {
       const val = 0.2 + rng() * 0.74;
-      const bx = px + (i + 0.19) * (pw / bars);
+      const bx = r2(px + (i + 0.19) * (pw / bars));
       page.drawRectangle({
         x: bx,
         y: py,
         width: bw,
-        height: val * ph,
+        height: r2(val * ph),
         color: i % 2 === 0 ? rgb(0.15, 0.42, 0.88) : rgb(0.08, 0.68, 0.62),
       });
     }
   } else if (kind === 'scatter') {
     for (let i = 0; i < 95; i++) {
-      const sx = px + 6 + rng() * (pw - 12);
+      const sx = r2(px + 6 + rng() * (pw - 12));
       const trend = (sx - px) / pw;
-      const sy = py + 8 + Math.max(0, Math.min(1, trend * 0.72 + (rng() - 0.5) * 0.35)) * (ph - 16);
+      const sy = r2(py + 8 + Math.max(0, Math.min(1, trend * 0.72 + (rng() - 0.5) * 0.35)) * (ph - 16));
       page.drawCircle({
         x: sx,
         y: sy,
@@ -618,8 +620,8 @@ export function drawVectorChart(page, font, opts) {
       for (let i = 0; i <= pts; i++) {
         const t = i / pts;
         const val = Math.max(0.08, Math.min(0.95, 0.18 + s * 0.12 + 0.55 * (1 - Math.exp(-3 * t)) + Math.sin(t * 9 + s + seed) * 0.08));
-        const cx = px + t * pw;
-        const cy = py + val * ph;
+        const cx = r2(px + t * pw);
+        const cy = r2(py + val * ph);
         if (prev) {
           page.drawLine({ start: prev, end: { x: cx, y: cy }, thickness: 1.4, color: colors[s] });
         }
