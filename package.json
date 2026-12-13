@@ -11,15 +11,26 @@
   "license": "MIT",
   "scripts": {
     "benchmark": "node scripts/run-chrome-benchmark.mjs",
+    "bench:v3:generate": "node benchmarks/fc-bench-v3/generate-corpus.mjs",
+    "bench:v3:verify": "node benchmarks/fc-bench-v3/generate-corpus.mjs --verify",
+    "bench:v3": "node benchmarks/fc-bench-v3/run-benchmark.mjs --mode full",
+    "bench:v3:quick": "node benchmarks/fc-bench-v3/run-benchmark.mjs --mode quick",
     "test:ooxml": "node --test test/ooxml-compressor.test.mjs",
+    "test:metrics": "node --test test/ssim-metrics.test.mjs",
+    "test:pdf-compat": "node --test test/pdf-compatibility.spec.mjs",
     "verify:privacy": "node scripts/verify-privacy.mjs --out benchmarks/privacy-verification-report.json",
     "verify:compat": "node scripts/verify-compatibility.mjs --include-office --out benchmarks/browser-compatibility-report.json",
     "verify:edge": "node scripts/verify-compatibility.mjs --browsers msedge --include-office --out benchmarks/windows-edge-report.json",
     "verify:office-open": "node scripts/verify-office-open.mjs --out benchmarks/office-open-verification-report.json"
   },
   "devDependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
+    "dejavu-fonts-ttf": "2.37.3",
     "fflate": "^0.8.3",
-    "playwright": "^1.59.1"
+    "jpeg-js": "0.4.4",
+    "pdf-lib": "1.17.1",
+    "playwright": "^1.59.1",
+    "pngjs": "7.0.0"
   },
   "keywords": [
     "file-compressor",

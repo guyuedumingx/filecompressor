@@ -1,3 +1,6 @@
 .DS_Store
 node_modules/
+package-lock.json
 *.log
+benchmarks/fc-bench-v3/corpus/
+benchmarks/fc-bench-v3/work/
