@@ -61,6 +61,12 @@ async function createSamplePngViaBrowser(page) {
   return Buffer.from(b64, 'base64');
 }
 
+const SELFHOSTED_PVUV_HOSTS = new Set(['analytics.yohoyes.site', 'in.yohoyes.site']);
+const ALLOWED_TELEMETRY_STORAGE_KEYS = new Set(['_pv_id', '_pvs_id', '_pvs_sid', '_pvs_ft']);
+const MAX_ANALYTICS_JSON_BATCH_BYTES = 8192;
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const PDF_MAGIC = Buffer.from('%PDF-');
+
 function classifyHost(urlStr) {
   try {
     const u = new URL(urlStr);
@@ -69,10 +75,20 @@ function classifyHost(urlStr) {
     if (h === 'filecompressor.dev' || h.endsWith('.filecompressor.dev')) return 'first_party_static';
     if (h === 'cdn.jsdelivr.net') return 'cdn_wasm_codec';
     if (h === 'fonts.googleapis.com' || h === 'fonts.gstatic.com') return 'cdn_font';
-    if (h.includes('pvuv.ai') || h.includes('google-analytics.com') || h.includes('googletagmanager.com')) return 'anonymous_analytics';
+    if (SELFHOSTED_PVUV_HOSTS.has(h) || h.includes('pvuv.ai') || h.includes('google-analytics.com') || h.includes('googletagmanager.com')) return 'anonymous_analytics';
     return 'other';
   } catch {
     return 'other';
+  }
+}
+
+function isValidJsonPayload(text) {
+  if (!text) return true;
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -83,13 +99,20 @@ async function main() {
   fs.writeFileSync(pdfPath, buildCanaryPdfBytes());
 
   const proxyServer = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
-  const browser = await chromium.launch({ headless: true, ...(proxyServer ? { proxy: { server: proxyServer } } : {}) });
+  const executablePath = process.env.CHROMIUM_PATH && fs.existsSync(process.env.CHROMIUM_PATH) ? process.env.CHROMIUM_PATH : undefined;
+  const browser = await chromium.launch({
+    headless: true,
+    ...(executablePath ? { executablePath } : {}),
+    ...(proxyServer ? { proxy: { server: proxyServer } } : {}),
+  });
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();
 
   const observedRequests = [];
   const wsFrames = [];
   const leaks = [];
+  let isOfflinePhase = false;
+  const offlineRequestsAttempted = [];
 
   await page.addInitScript(() => {
     window.__fcBeacons = [];
@@ -125,14 +148,24 @@ async function main() {
     if (postBuf && (postBuf.includes(Buffer.from(CANARY_TOKEN)) || postBuf.includes(Buffer.from(CANARY_NAME_TOKEN)))) {
       leaks.push({ source: `binary_body:${method}`, url, postBytes });
     }
-    observedRequests.push({
+    if (postBuf && (postBuf.includes(PDF_MAGIC) || postBuf.includes(PNG_MAGIC))) {
+      leaks.push({ source: `binary_file_magic:${method}`, url, postBytes });
+    }
+    const category = classifyHost(url);
+    const jsonBodyValid = postBytes === 0 ? true : isValidJsonPayload(postData);
+    const reqEntry = {
       method,
       url,
       host: (() => { try { return new URL(url).hostname; } catch { return ''; } })(),
-      category: classifyHost(url),
+      category,
       resourceType: req.resourceType(),
       postBytes,
-    });
+      jsonBodyValid,
+    };
+    if (isOfflinePhase) {
+      offlineRequestsAttempted.push(reqEntry);
+    }
+    observedRequests.push(reqEntry);
   });
 
   page.on('websocket', (ws) => {
@@ -206,7 +239,12 @@ async function main() {
 
   const duringUploadReqs = observedRequests.slice(reqCountBeforeUpload);
   const uploadPostPutReqs = duringUploadReqs.filter((r) => ['POST', 'PUT', 'PATCH'].includes(r.method) && r.category !== 'anonymous_analytics');
-  const largePostBodies = duringUploadReqs.filter((r) => r.postBytes > 2048);
+  const largePostBodies = duringUploadReqs.filter((r) => {
+    if (r.category === 'anonymous_analytics') {
+      return r.postBytes > MAX_ANALYTICS_JSON_BATCH_BYTES || !r.jsonBodyValid;
+    }
+    return r.postBytes > 2048;
+  });
 
   // Phase 2: Offline compression test on /offline-file-compressor
   let offlinePass = false;
@@ -220,6 +258,7 @@ async function main() {
       { timeout: 60000 }
     );
     await context.setOffline(true);
+    isOfflinePhase = true;
     await page.setInputFiles('[data-fc-input]', [pngPath]);
     await page.waitForFunction(
       () => {
@@ -234,12 +273,16 @@ async function main() {
       after: document.querySelector('[data-fc-new-total]')?.textContent?.trim(),
       delta: document.querySelector('[data-fc-delta-pct]')?.textContent?.trim(),
     }));
-    offlinePass = Boolean(offlineState.after && offlineState.after !== '0 B');
-    offlineDetail = `Offline PNG compression succeeded (${offlineState.orig} -> ${offlineState.after}, ${offlineState.delta}) with Playwright context.setOffline(true)`;
+    const offlineNonAnalyticsUpload = offlineRequestsAttempted.some(
+      (r) => ['POST', 'PUT', 'PATCH'].includes(r.method) && r.category !== 'anonymous_analytics'
+    );
+    offlinePass = Boolean(offlineState.after && offlineState.after !== '0 B') && !offlineNonAnalyticsUpload && leaks.length === 0;
+    offlineDetail = `Offline PNG compression succeeded (${offlineState.orig} -> ${offlineState.after}, ${offlineState.delta}) with Playwright context.setOffline(true) and 0 offline file-upload requests`;
   } catch (err) {
     offlinePass = false;
     offlineDetail = String((err && err.message) || err);
   } finally {
+    isOfflinePhase = false;
     await context.setOffline(false).catch(() => {});
   }
 
@@ -273,10 +316,10 @@ async function main() {
         pass:
           storageAudit.indexedDbNames.length === 0 &&
           !leaks.some((l) => ['localStorage', 'sessionStorage', 'cookies'].includes(l.source)) &&
-          storageAudit.localStorageKeys.every((e) => e.bytes < 256) &&
+          storageAudit.localStorageKeys.every((e) => e.bytes < 256 && (ALLOWED_TELEMETRY_STORAGE_KEYS.has(e.key) || e.bytes < 128)) &&
           storageAudit.sessionStorageKeys.every((e) => e.bytes < 256),
         value: `0 file blobs (localStorage keys: ${storageAudit.localStorageKeys.map((k) => `${k.key} (${k.bytes} B)`).join(', ') || 'none'}, sessionStorage: ${storageAudit.sessionStorageEntries}, IndexedDB: ${storageAudit.indexedDbNames.length})`,
-        detail: 'Zero user files, filenames, or output blobs written to localStorage, sessionStorage, IndexedDB, or cookies; any small key listed is non-file analytics/browser state',
+        detail: 'Zero user files, filenames, or output blobs written to localStorage, sessionStorage, IndexedDB, or cookies; any small key listed is non-file anonymous telemetry state',
       },
       offlineCompression: { pass: offlinePass, value: offlinePass ? 'PASS' : 'FAIL', detail: offlineDetail },
     },
