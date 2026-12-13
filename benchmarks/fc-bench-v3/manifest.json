@@ -1,0 +1,1059 @@
+{
+  "suite": "fc-bench-v3",
+  "version": "3.0.0",
+  "generatedWith": "pure-js deterministic (pdf-lib@1.17.1 + @pdf-lib/fontkit@1.1.1 + jpeg-js@0.4.4 + fflate@0.8.3)",
+  "totalStandardFiles": 35,
+  "totalCategories": 8,
+  "totalStandardBytes": 116416628,
+  "categoryCounts": {
+    "text-legal": 5,
+    "academic-vector": 5,
+    "ebook-manual": 5,
+    "scanned-photo": 5,
+    "design-transparency-cmyk": 5,
+    "interactive-forms": 4,
+    "multilingual-fonts": 4,
+    "large-stress": 2
+  },
+  "files": [
+    {
+      "id": "01",
+      "filename": "01-legal-msa-contract-12p.pdf",
+      "category": "text-legal",
+      "optional": false,
+      "description": "12-page Master Services Agreement with headers/footers, signature blocks & XMP/Info metadata",
+      "features": [
+        "vector-text",
+        "xmp-metadata",
+        "uncompressed-streams",
+        "tables"
+      ],
+      "bytes": 50512,
+      "pages": 12,
+      "extractedTextChars": 23655,
+      "qpdfCheckExit": 0,
+      "sha256": "510db7e01399bce13d992f784a25af1087108eafcd8a22006115ed9fd7907522"
+    },
+    {
+      "id": "02",
+      "filename": "02-legal-nda-dense-text-8p.pdf",
+      "category": "text-legal",
+      "optional": false,
+      "description": "8-page Mutual NDA with dense 9pt text streams & 20KB PieceInfo private app bloat",
+      "features": [
+        "vector-text",
+        "dense-text",
+        "pieceinfo-bloat",
+        "xmp-metadata"
+      ],
+      "bytes": 70164,
+      "pages": 8,
+      "extractedTextChars": 18336,
+      "qpdfCheckExit": 0,
+      "sha256": "9e10c151f34a1139c388f9643e9b9400c7b13fdd69255c8aa70923ea9a2dcfb2"
+    },
+    {
+      "id": "03",
+      "filename": "03-legal-privacy-policy-16p.pdf",
+      "category": "text-legal",
+      "optional": false,
+      "description": "16-page GDPR/CCPA Privacy Notice & DPA with vector tables and XMP metadata",
+      "features": [
+        "vector-text",
+        "tables",
+        "xmp-metadata"
+      ],
+      "bytes": 72533,
+      "pages": 16,
+      "extractedTextChars": 31981,
+      "qpdfCheckExit": 0,
+      "sha256": "e425a7232a7395d92fe54074c264ffa0e325841cf8b3692a7dd8d35b9000c6ae"
+    },
+    {
+      "id": "04",
+      "filename": "04-legal-court-brief-10p.pdf",
+      "category": "text-legal",
+      "optional": false,
+      "description": "10-page Appellate Legal Brief with numbered margin lines and mixed StandardFonts",
+      "features": [
+        "vector-text",
+        "margin-line-numbers",
+        "mixed-standard-fonts"
+      ],
+      "bytes": 47730,
+      "pages": 10,
+      "extractedTextChars": 19607,
+      "qpdfCheckExit": 0,
+      "sha256": "1b56f49a4dc2e52be5dd5891157290592fc74a0dca79a8b7c34a9cf5bbc53177"
+    },
+    {
+      "id": "05",
+      "filename": "05-legal-already-compact-6p.pdf",
+      "category": "text-legal",
+      "optional": false,
+      "description": "6-page already-compact software license (pre-packed object streams) testing no-bloat guard",
+      "features": [
+        "vector-text",
+        "already-compact",
+        "no-bloat-guard"
+      ],
+      "bytes": 14185,
+      "pages": 6,
+      "extractedTextChars": 11287,
+      "qpdfCheckExit": 0,
+      "sha256": "83306ae6c6006a6114ffe92307e8da0e96b2608cd8bcd183d322d5529f28a2a7"
+    },
+    {
+      "id": "06",
+      "filename": "06-academic-ml-paper-8p.pdf",
+      "category": "academic-vector",
+      "optional": false,
+      "description": "8-page 2-column Machine Learning paper with math/Greek symbols, vector line/scatter charts & URI links",
+      "features": [
+        "two-column",
+        "subset-truetype",
+        "math-unicode",
+        "vector-charts",
+        "uri-links",
+        "internal-links"
+      ],
+      "bytes": 174927,
+      "pages": 8,
+      "extractedTextChars": 10000,
+      "qpdfCheckExit": 0,
+      "sha256": "0cdb4ecf0c52fb77121db722e71dc9d1dcd0474f47c120993030b931d14bf9ed"
+    },
+    {
+      "id": "07",
+      "filename": "07-academic-dsp-charts-10p.pdf",
+      "category": "academic-vector",
+      "optional": false,
+      "description": "10-page Signal Processing monograph with DejaVuSerif/Math fonts, vector spectrum & bar charts",
+      "features": [
+        "two-column",
+        "subset-truetype",
+        "math-unicode",
+        "vector-charts",
+        "uri-links"
+      ],
+      "bytes": 98666,
+      "pages": 10,
+      "extractedTextChars": 12397,
+      "qpdfCheckExit": 0,
+      "sha256": "abb768a39396f20e561fa2da81166c6c1bcf965bee9ac72f00f11e7a1467edbe"
+    },
+    {
+      "id": "08",
+      "filename": "08-academic-geometry-diagrams-6p.pdf",
+      "category": "academic-vector",
+      "optional": false,
+      "description": "6-page Computational Geometry paper with dense 130+ edge vector triangulation meshes",
+      "features": [
+        "two-column",
+        "subset-truetype",
+        "vector-mesh",
+        "math-unicode",
+        "uri-links"
+      ],
+      "bytes": 85449,
+      "pages": 6,
+      "extractedTextChars": 7480,
+      "qpdfCheckExit": 0,
+      "sha256": "f8d82907af2c83a2985275041ea6db307c2a9edc5a1a321200180fab833d260b"
+    },
+    {
+      "id": "09",
+      "filename": "09-academic-biostats-tables-12p.pdf",
+      "category": "academic-vector",
+      "optional": false,
+      "description": "12-page Biostatistics study with scatter plots, bar plots, equations & cross-references",
+      "features": [
+        "two-column",
+        "subset-truetype",
+        "vector-charts",
+        "uri-links",
+        "internal-links"
+      ],
+      "bytes": 232504,
+      "pages": 12,
+      "extractedTextChars": 14789,
+      "qpdfCheckExit": 0,
+      "sha256": "91417270a5e4b9804b9e0a1a8e32b6de31df72211a3907dd3b2561d196201db7"
+    },
+    {
+      "id": "10",
+      "filename": "10-academic-mixed-vector-raster-8p.pdf",
+      "category": "academic-vector",
+      "optional": false,
+      "description": "8-page Computer Vision paper combining vector equations/charts with high-res JPEG & PNG figures",
+      "features": [
+        "two-column",
+        "subset-truetype",
+        "vector-charts",
+        "raster-figures",
+        "uri-links"
+      ],
+      "bytes": 742041,
+      "pages": 8,
+      "extractedTextChars": 9861,
+      "qpdfCheckExit": 0,
+      "sha256": "89d2a51ba6079f9151b930a7062148103ff9d5a00b7b1638f453b120ac44345e"
+    },
+    {
+      "id": "11",
+      "filename": "11-ebook-systems-manual-56p.pdf",
+      "category": "ebook-manual",
+      "optional": false,
+      "description": "56-page Distributed Systems Manual with 2-level Outlines, clickable TOC links & duplicate chapter banners",
+      "features": [
+        "long-document",
+        "pdf-outlines",
+        "internal-goto-links",
+        "duplicate-xobjects",
+        "vector-diagrams"
+      ],
+      "bytes": 180671,
+      "pages": 56,
+      "extractedTextChars": 57305,
+      "qpdfCheckExit": 0,
+      "sha256": "0a1c03fa50e3d42e504fc819dd21a44e2fb68f726a0a913a9b92cc8003a08ee5",
+      "expectedOutlines": 25
+    },
+    {
+      "id": "12",
+      "filename": "12-ebook-api-reference-80p.pdf",
+      "category": "ebook-manual",
+      "optional": false,
+      "description": "80-page WebAssembly API Reference with 10 chapters, nested Outlines, code listings & TOC links",
+      "features": [
+        "long-document",
+        "pdf-outlines",
+        "internal-goto-links",
+        "code-blocks"
+      ],
+      "bytes": 232316,
+      "pages": 80,
+      "extractedTextChars": 79318,
+      "qpdfCheckExit": 0,
+      "sha256": "a6b5507f3752e133047718f0b71e8e8828e23961823780be90c015b51f81de50",
+      "expectedOutlines": 31
+    },
+    {
+      "id": "13",
+      "filename": "13-ebook-illustrated-guide-64p.pdf",
+      "category": "ebook-manual",
+      "optional": false,
+      "description": "64-page Illustrated Field Guide with Outlines, clickable TOC & high-res JPEG photo plates",
+      "features": [
+        "long-document",
+        "pdf-outlines",
+        "internal-goto-links",
+        "embedded-jpegs"
+      ],
+      "bytes": 2049829,
+      "pages": 64,
+      "extractedTextChars": 66017,
+      "qpdfCheckExit": 0,
+      "sha256": "00b8e6f5786c12b20f938f9da9c58070dd86b176a9f89513221ba4cc2af24884",
+      "expectedOutlines": 25
+    },
+    {
+      "id": "14",
+      "filename": "14-ebook-long-novel-120p.pdf",
+      "category": "ebook-manual",
+      "optional": false,
+      "description": "120-page Long-Form E-Book testing 120-page object graph speed, Outlines tree & TOC links",
+      "features": [
+        "long-document-120p",
+        "pdf-outlines",
+        "internal-goto-links",
+        "vector-text"
+      ],
+      "bytes": 330436,
+      "pages": 120,
+      "extractedTextChars": 126415,
+      "qpdfCheckExit": 0,
+      "sha256": "203476c98083e0e990a1cff9cc60e61ead4e4543ce253c38fd88fd840ff14287",
+      "expectedOutlines": 37
+    },
+    {
+      "id": "15",
+      "filename": "15-ebook-handbook-mixed-media-52p.pdf",
+      "category": "ebook-manual",
+      "optional": false,
+      "description": "52-page Operations Handbook with Outlines, internal + URI links, PNG screenshots & duplicate banners",
+      "features": [
+        "long-document",
+        "pdf-outlines",
+        "internal-goto-links",
+        "uri-links",
+        "duplicate-xobjects",
+        "embedded-pngs"
+      ],
+      "bytes": 1106115,
+      "pages": 52,
+      "extractedTextChars": 51043,
+      "qpdfCheckExit": 0,
+      "sha256": "4ca27ba5897cca16d3e17ac49b57fb8942efed2f0e4a1715b29198b9715e3e0f",
+      "expectedOutlines": 19
+    },
+    {
+      "id": "16",
+      "filename": "16-scan-color-brochure-4p.pdf",
+      "category": "scanned-photo",
+      "optional": false,
+      "description": "4-page 2200x1650 color glossy brochure scan (high-res Q92 JPEG raster)",
+      "features": [
+        "raster-scan",
+        "high-dpi-color",
+        "jpeg-xobject"
+      ],
+      "bytes": 5945091,
+      "pages": 4,
+      "extractedTextChars": 0,
+      "qpdfCheckExit": 0,
+      "sha256": "f010c4192d0e81d3ca33c42857fa51d91e96dbee147b2a361b438fad778ee4f4"
+    },
+    {
+      "id": "17",
+      "filename": "17-scan-mobile-receipts-6p.pdf",
+      "category": "scanned-photo",
+      "optional": false,
+      "description": "6-page 1600x2133 smartphone camera receipt captures with desk border & shadow gradient",
+      "features": [
+        "raster-scan",
+        "mobile-camera-photo",
+        "jpeg-xobject"
+      ],
+      "bytes": 8169884,
+      "pages": 6,
+      "extractedTextChars": 0,
+      "qpdfCheckExit": 0,
+      "sha256": "ffb609cedb951aa3bb563eaf2930e1d0e115d021293d63b020dda1b290e915b1"
+    },
+    {
+      "id": "18",
+      "filename": "18-scan-grayscale-archive-8p.pdf",
+      "category": "scanned-photo",
+      "optional": false,
+      "description": "8-page 1400x1860 8-bit DeviceGray Flate archival document scan",
+      "features": [
+        "raster-scan",
+        "device-gray",
+        "flate-image"
+      ],
+      "bytes": 11349555,
+      "pages": 8,
+      "extractedTextChars": 0,
+      "qpdfCheckExit": 0,
+      "sha256": "f7d67e5cddf1ccc5375681bbbbc06984826aa28ffed80cf9e3f74d12023c4686"
+    },
+    {
+      "id": "19",
+      "filename": "19-scan-mixed-ocr-layer-4p.pdf",
+      "category": "scanned-photo",
+      "optional": false,
+      "description": "4-page searchable sandwich scan PDF (1800x2340 JPEG + invisible 3 Tr selectable OCR layer)",
+      "features": [
+        "raster-scan",
+        "ocr-invisible-text",
+        "jpeg-xobject"
+      ],
+      "bytes": 6883907,
+      "pages": 4,
+      "extractedTextChars": 929,
+      "qpdfCheckExit": 0,
+      "sha256": "dbc4d6a4ffd5c13fd0738d89b047b83549dc597d5d426920106b0bdf04bf09aa"
+    },
+    {
+      "id": "20",
+      "filename": "20-scan-id-application-pack-5p.pdf",
+      "category": "scanned-photo",
+      "optional": false,
+      "description": "5-page 2000x1450 color photo/application scan pack (classic portal 200KB/500KB upload case)",
+      "features": [
+        "raster-scan",
+        "high-dpi-color",
+        "target-size-candidate"
+      ],
+      "bytes": 4467832,
+      "pages": 5,
+      "extractedTextChars": 0,
+      "qpdfCheckExit": 0,
+      "sha256": "ab9257eddd82beb5c4a83a42e4b1cb71a7f6cdfd020eebc6e0fcf6f8a517b475"
+    },
+    {
+      "id": "21",
+      "filename": "21-design-alpha-png-overlay-4p.pdf",
+      "category": "design-transparency-cmyk",
+      "optional": false,
+      "description": "4-page layout with true RGBA PNG soft-masked (/SMask) foregrounds over bright backdrops",
+      "features": [
+        "smask-alpha",
+        "transparency-group",
+        "rgba-png",
+        "jpeg-backdrop"
+      ],
+      "bytes": 2638012,
+      "pages": 4,
+      "extractedTextChars": 557,
+      "qpdfCheckExit": 0,
+      "sha256": "8b52f508e5786bfa5ccaaeb410916dcabc40b85fec4c2402ccad1d05f25d0088"
+    },
+    {
+      "id": "22",
+      "filename": "22-design-extgstate-blend-4p.pdf",
+      "category": "design-transparency-cmyk",
+      "optional": false,
+      "description": "4-page ExtGState vector alpha (/ca /CA) glass cards + SMask insets over vector grids",
+      "features": [
+        "extgstate-alpha",
+        "transparency-group",
+        "smask-alpha",
+        "vector-graphics"
+      ],
+      "bytes": 179715,
+      "pages": 4,
+      "extractedTextChars": 485,
+      "qpdfCheckExit": 0,
+      "sha256": "88a8bbb972a871d7211d1eda9d651ac6615d1cf1f0c4923a399abaebdb632001"
+    },
+    {
+      "id": "23",
+      "filename": "23-design-cmyk-print-proof-4p.pdf",
+      "category": "design-transparency-cmyk",
+      "optional": false,
+      "description": "4-page prepress proof with DeviceCMYK vector swatches & 4-channel DeviceCMYK Flate raster",
+      "features": [
+        "device-cmyk-vector",
+        "device-cmyk-raster",
+        "crop-marks"
+      ],
+      "bytes": 7229305,
+      "pages": 4,
+      "extractedTextChars": 553,
+      "qpdfCheckExit": 0,
+      "sha256": "a7779d5271e304ceb0a4208e472e4c4b94c398f9793861cf1d68c7ed0d650671"
+    },
+    {
+      "id": "24",
+      "filename": "24-design-cmyk-decode-brochure-4p.pdf",
+      "category": "design-transparency-cmyk",
+      "optional": false,
+      "description": "4-page brochure mixing DeviceCMYK inverted /Decode [1 0 1 0 1 0 1 0] raster + RGB photos",
+      "features": [
+        "device-cmyk-raster",
+        "inverted-decode-array",
+        "mixed-rgb-cmyk"
+      ],
+      "bytes": 7590866,
+      "pages": 4,
+      "extractedTextChars": 581,
+      "qpdfCheckExit": 0,
+      "sha256": "8e8a6b00f6a9c9e99fa98321e2ffc0d9bba06acd0c89c2a3db72ad0a863eb4bd"
+    },
+    {
+      "id": "25",
+      "filename": "25-design-layered-poster-smask-3p.pdf",
+      "category": "design-transparency-cmyk",
+      "optional": false,
+      "description": "3-page layered poster with 1680x1120 high-res RGBA SMask PNG over 1920x1280 JPEG",
+      "features": [
+        "highres-smask-alpha",
+        "transparency-group",
+        "downscale-smask-guard"
+      ],
+      "bytes": 4056320,
+      "pages": 3,
+      "extractedTextChars": 429,
+      "qpdfCheckExit": 0,
+      "sha256": "37e963e2e65e554d99c8ecea14893e062f4142912c63825447707c5e892b2b9a"
+    },
+    {
+      "id": "26",
+      "filename": "26-form-tax-application-3p.pdf",
+      "category": "interactive-forms",
+      "optional": false,
+      "description": "3-page AcroForm Tax/Grant Application (TextField, CheckBox, RadioGroup, Dropdown + /AP)",
+      "features": [
+        "acroform",
+        "text-fields",
+        "checkboxes",
+        "radio-groups",
+        "dropdowns",
+        "appearance-streams"
+      ],
+      "bytes": 43192,
+      "pages": 3,
+      "extractedTextChars": 1188,
+      "qpdfCheckExit": 0,
+      "sha256": "2388d47c19af1e86e6078a6e67be0a19a8271d41a8b6fea19097050457089533",
+      "expectedFields": [
+        {
+          "name": "applicant_name_p1",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (TAX-26-P1)"
+        },
+        {
+          "name": "reference_id_p1",
+          "type": "PDFTextField",
+          "value": "FC-V3-26-001"
+        },
+        {
+          "name": "consent_local_p1",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p1",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p1",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p1",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        },
+        {
+          "name": "applicant_notes",
+          "type": "PDFTextField",
+          "value": "Interactive AcroForm specimen TAX-26. Preserves field names, values, and appearance streams."
+        },
+        {
+          "name": "applicant_name_p2",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (TAX-26-P2)"
+        },
+        {
+          "name": "reference_id_p2",
+          "type": "PDFTextField",
+          "value": "FC-V3-26-002"
+        },
+        {
+          "name": "consent_local_p2",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p2",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p2",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p2",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        },
+        {
+          "name": "applicant_name_p3",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (TAX-26-P3)"
+        },
+        {
+          "name": "reference_id_p3",
+          "type": "PDFTextField",
+          "value": "FC-V3-26-003"
+        },
+        {
+          "name": "consent_local_p3",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p3",
+          "type": "PDFCheckBox",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "filename": "27-form-hr-onboarding-4p.pdf",
+      "category": "interactive-forms",
+      "optional": false,
+      "description": "4-page HR Onboarding AcroForm with embedded JPEG banner + RGBA logo & 18+ interactive fields",
+      "features": [
+        "acroform",
+        "embedded-images",
+        "appearance-streams",
+        "prefilled-values"
+      ],
+      "bytes": 433849,
+      "pages": 4,
+      "extractedTextChars": 1487,
+      "qpdfCheckExit": 0,
+      "sha256": "2d7d80b103e57f29f3a95cba46cbe4164e1aa009225f028b3f1d0b4d4a357d59",
+      "expectedFields": [
+        {
+          "name": "applicant_name_p1",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (HR-27-P1)"
+        },
+        {
+          "name": "reference_id_p1",
+          "type": "PDFTextField",
+          "value": "FC-V3-27-001"
+        },
+        {
+          "name": "consent_local_p1",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p1",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p1",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p1",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        },
+        {
+          "name": "applicant_notes",
+          "type": "PDFTextField",
+          "value": "Interactive AcroForm specimen HR-27. Preserves field names, values, and appearance streams."
+        },
+        {
+          "name": "applicant_name_p2",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (HR-27-P2)"
+        },
+        {
+          "name": "reference_id_p2",
+          "type": "PDFTextField",
+          "value": "FC-V3-27-002"
+        },
+        {
+          "name": "consent_local_p2",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p2",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p2",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p2",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        },
+        {
+          "name": "applicant_name_p3",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (HR-27-P3)"
+        },
+        {
+          "name": "reference_id_p3",
+          "type": "PDFTextField",
+          "value": "FC-V3-27-003"
+        },
+        {
+          "name": "consent_local_p3",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p3",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "applicant_name_p4",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (HR-27-P4)"
+        },
+        {
+          "name": "reference_id_p4",
+          "type": "PDFTextField",
+          "value": "FC-V3-27-004"
+        },
+        {
+          "name": "consent_local_p4",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p4",
+          "type": "PDFCheckBox",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "filename": "28-form-medical-intake-2p.pdf",
+      "category": "interactive-forms",
+      "optional": false,
+      "description": "2-page Medical Intake AcroForm with multiline field, checkboxes, radio groups, dropdowns & header photo",
+      "features": [
+        "acroform",
+        "multiline-text",
+        "embedded-images",
+        "appearance-streams"
+      ],
+      "bytes": 420348,
+      "pages": 2,
+      "extractedTextChars": 882,
+      "qpdfCheckExit": 0,
+      "sha256": "f1327d7671bb766b8bb368f9561dad88dbd0ebb71a1bfa6d7f4f0e003202d5fd",
+      "expectedFields": [
+        {
+          "name": "applicant_name_p1",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (MED-28-P1)"
+        },
+        {
+          "name": "reference_id_p1",
+          "type": "PDFTextField",
+          "value": "FC-V3-28-001"
+        },
+        {
+          "name": "consent_local_p1",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p1",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p1",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p1",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        },
+        {
+          "name": "applicant_notes",
+          "type": "PDFTextField",
+          "value": "Interactive AcroForm specimen MED-28. Preserves field names, values, and appearance streams."
+        },
+        {
+          "name": "applicant_name_p2",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (MED-28-P2)"
+        },
+        {
+          "name": "reference_id_p2",
+          "type": "PDFTextField",
+          "value": "FC-V3-28-002"
+        },
+        {
+          "name": "consent_local_p2",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p2",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p2",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p2",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "filename": "29-form-insurance-claim-5p.pdf",
+      "category": "interactive-forms",
+      "optional": false,
+      "description": "5-page Insurance Claim AcroForm combining 3 interactive pages + 2 high-res scanned evidence pages",
+      "features": [
+        "acroform",
+        "raster-scan-attachments",
+        "mixed-form-and-scans"
+      ],
+      "bytes": 3193403,
+      "pages": 5,
+      "extractedTextChars": 1442,
+      "qpdfCheckExit": 0,
+      "sha256": "adbb939bad0f99d3f82915c23c08411c63fb203692f434e30913faabeea15607",
+      "expectedFields": [
+        {
+          "name": "applicant_name_p1",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (INS-29-P1)"
+        },
+        {
+          "name": "reference_id_p1",
+          "type": "PDFTextField",
+          "value": "FC-V3-29-001"
+        },
+        {
+          "name": "consent_local_p1",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p1",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p1",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p1",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        },
+        {
+          "name": "applicant_notes",
+          "type": "PDFTextField",
+          "value": "Interactive AcroForm specimen INS-29. Preserves field names, values, and appearance streams."
+        },
+        {
+          "name": "applicant_name_p2",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (INS-29-P2)"
+        },
+        {
+          "name": "reference_id_p2",
+          "type": "PDFTextField",
+          "value": "FC-V3-29-002"
+        },
+        {
+          "name": "consent_local_p2",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p2",
+          "type": "PDFCheckBox",
+          "checked": false
+        },
+        {
+          "name": "filing_tier_p2",
+          "type": "PDFRadioGroup",
+          "selected": "Priority"
+        },
+        {
+          "name": "region_select_p2",
+          "type": "PDFDropdown",
+          "selected": [
+            "European Union"
+          ]
+        },
+        {
+          "name": "applicant_name_p3",
+          "type": "PDFTextField",
+          "value": "Jordan Mercer (INS-29-P3)"
+        },
+        {
+          "name": "reference_id_p3",
+          "type": "PDFTextField",
+          "value": "FC-V3-29-003"
+        },
+        {
+          "name": "consent_local_p3",
+          "type": "PDFCheckBox",
+          "checked": true
+        },
+        {
+          "name": "opt_expedited_p3",
+          "type": "PDFCheckBox",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "filename": "30-i18n-european-ligatures-4p.pdf",
+      "category": "multilingual-fonts",
+      "optional": false,
+      "description": "4-page French/German/Spanish/Polish/Czech diacritics & typographic ligatures (DejaVuSerif subset)",
+      "features": [
+        "subset-truetype",
+        "tounicode-cmap",
+        "latin-extended",
+        "ligatures"
+      ],
+      "bytes": 35989,
+      "pages": 4,
+      "extractedTextChars": 5453,
+      "qpdfCheckExit": 0,
+      "sha256": "6f08e2ff0cf55a74cae8d9d2a0ede74d61bf89e2cc427a44198e20fff1a1d23a",
+      "mustContainTokens": [
+        "Café",
+        "Überprüfung",
+        "Straße",
+        "żółć",
+        "ﬁle",
+        "ﬂow",
+        "oﬃce"
+      ]
+    },
+    {
+      "id": "31",
+      "filename": "31-i18n-greek-cyrillic-math-4p.pdf",
+      "category": "multilingual-fonts",
+      "optional": false,
+      "description": "4-page Greek, Cyrillic & Unicode mathematical operators (DejaVuSans + DejaVuMathTeXGyre)",
+      "features": [
+        "subset-truetype",
+        "tounicode-cmap",
+        "greek",
+        "cyrillic",
+        "math-unicode"
+      ],
+      "bytes": 35748,
+      "pages": 4,
+      "extractedTextChars": 4757,
+      "qpdfCheckExit": 0,
+      "sha256": "d0921bd50c654c1b2813ba8dd1e09b72d960872d1ffafac78a184883f21c5255",
+      "mustContainTokens": [
+        "Αλγόριθμος",
+        "Локальное",
+        "сжатие",
+        "∑",
+        "∫",
+        "≈",
+        "≤"
+      ]
+    },
+    {
+      "id": "32",
+      "filename": "32-i18n-cjk-chinese-japanese-5p.pdf",
+      "category": "multilingual-fonts",
+      "optional": false,
+      "description": "5-page Simplified Chinese, Traditional Chinese & Japanese (Hiragana/Katakana/Kanji) TrueType CMap",
+      "features": [
+        "subset-truetype",
+        "tounicode-cmap",
+        "cjk-sc",
+        "cjk-tc",
+        "japanese"
+      ],
+      "bytes": 48864,
+      "pages": 5,
+      "extractedTextChars": 3587,
+      "qpdfCheckExit": 0,
+      "sha256": "8285a531517653deb469867b3d6f4ae0ad8542f7433210f500e2938f4288797d",
+      "mustContainTokens": [
+        "文件压缩引擎",
+        "瀏覽器本地處理",
+        "日本語テスト",
+        "あいうえお",
+        "カタカナ",
+        "透明图层"
+      ]
+    },
+    {
+      "id": "33",
+      "filename": "33-i18n-mixed-scripts-raster-4p.pdf",
+      "category": "multilingual-fonts",
+      "optional": false,
+      "description": "4-page International Catalog combining CJK + Greek + Cyrillic + Latin text with high-res JPEG & alpha PNG",
+      "features": [
+        "subset-truetype",
+        "tounicode-cmap",
+        "cjk",
+        "embedded-jpegs",
+        "smask-alpha"
+      ],
+      "bytes": 693271,
+      "pages": 4,
+      "extractedTextChars": 817,
+      "qpdfCheckExit": 0,
+      "sha256": "7020c150592c9eb1adb50c6b6575a2faf03b2d6fa794176e8f7b5e7a674dd446",
+      "mustContainTokens": [
+        "多语种产品手册",
+        "完全ローカル処理",
+        "Συμπίεση",
+        "Сжатие",
+        "Résumé"
+      ]
+    },
+    {
+      "id": "34",
+      "filename": "34-stress-highres-portfolio-18mb.pdf",
+      "category": "large-stress",
+      "optional": false,
+      "description": "CI-standard ~18MB high-megapixel photo portfolio (3200x2133 Q95 photos + 6 duplicate logos + 100KB XMP)",
+      "features": [
+        "large-file-ci",
+        "high-megapixel-3200x2133",
+        "duplicate-xobjects",
+        "xmp-bloat"
+      ],
+      "bytes": 19136361,
+      "pages": 6,
+      "extractedTextChars": 741,
+      "qpdfCheckExit": 0,
+      "sha256": "0dd9ea2924dbb6859600bcab22279b3868c631b74c9b603c5980e144e0747638",
+      "expectedOutlines": 3
+    },
+    {
+      "id": "35",
+      "filename": "35-stress-mixed-enterprise-25mb.pdf",
+      "category": "large-stress",
+      "optional": false,
+      "description": "CI-standard ~25MB enterprise annual report (3600x2400 photos + Flate RGB diagrams + Outlines + AcroForm)",
+      "features": [
+        "large-file-ci",
+        "high-megapixel-3600x2400",
+        "flate-rgb-diagrams",
+        "duplicate-xobjects",
+        "pdf-outlines",
+        "acroform"
+      ],
+      "bytes": 28377038,
+      "pages": 7,
+      "extractedTextChars": 913,
+      "qpdfCheckExit": 0,
+      "sha256": "95c4eb959eae4d88fdc6eddf9041b3756cd666a671c3e916e07543662148c8ca",
+      "expectedOutlines": 4,
+      "expectedFormFields": 2
+    }
+  ]
+}

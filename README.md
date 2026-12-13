@@ -3,6 +3,7 @@
 **Zero-upload, browser-local file compression powered by WebAssembly — with reproducible Playwright privacy audits, matched-PSNR benchmarks, and LibreOffice-verified native Office compression.**
 
 [![CI Verification](https://github.com/guyuedumingx/filecompressor/actions/workflows/verify.yml/badge.svg)](https://github.com/guyuedumingx/filecompressor/actions/workflows/verify.yml)
+[![fc-bench-v3 PDF Suite](https://github.com/guyuedumingx/filecompressor/actions/workflows/fc-bench-v3.yml/badge.svg)](https://github.com/guyuedumingx/filecompressor/actions/workflows/fc-bench-v3.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Uploads: 0 Bytes](https://img.shields.io/badge/Uploads-0%20Bytes%20(Playwright%20Verified)-10b981)](https://filecompressor.dev/privacy-verification)
 [![Codecs: WebAssembly](https://img.shields.io/badge/Codecs-MozJPEG%20%7C%20OxiPNG%20%7C%20WebP%20%7C%20AVIF%20%7C%20HEIC-6366f1)](https://filecompressor.dev/compression-benchmark)
@@ -144,7 +145,58 @@ Full JSON artifacts: [`benchmarks/browser-compatibility-report.json`](./benchmar
 
 ---
 
-## 5. Full Reproducible Corpus Benchmark (`fc-bench-v2`, 6 Files / 15 Passes)
+## 5. `fc-bench-v3` — 35-PDF 8-Category Matched-Quality (SSIM / PSNR) & Complex PDF Compatibility Suite
+
+Full JSON artifact: [`benchmarks/fc-bench-v3/results/latest-results.json`](./benchmarks/fc-bench-v3/results/latest-results.json) · Full Markdown report: [`benchmarks/fc-bench-v3/results/latest-report.md`](./benchmarks/fc-bench-v3/results/latest-report.md) · SHA-256 Corpus Manifest: [`benchmarks/fc-bench-v3/manifest.json`](./benchmarks/fc-bench-v3/manifest.json)
+
+`fc-bench-v3` upgrades our open benchmark suite from 6 general assets (`fc-bench-v2`) to **35 deterministic, zero-copyright-risk, spec-valid (`qpdf --check` exit 0) PDFs across 8 real-world document categories** (`111.02 MB` total; reproducible byte-for-byte on Linux arm64/x86_64, macOS, and Windows via `npm run bench:v3:verify`, plus optional `62 MB` / `125 MB` local stress fixtures via `--include-large`).
+
+Every PDF is executed in real life against live [`https://filecompressor.dev/pdf`](https://filecompressor.dev/pdf) (**Balanced** & **Strong** presets in Playwright Chromium with `0 B` upload network auditing) alongside local **Ghostscript `10.02.1`** (`/ebook` 150 DPI & `/screen` 72 DPI) and **`qpdf 11.9.0`** (lossless object streams + DEFLATE L9), then scored automatically with 120 DPI `pdftoppm` rendering, Wang et al. 11×11 Gaussian **SSIM**, full-frame RGB **PSNR (dB)**, `pdftotext` Unicode recall, and `pdf-lib` AcroForm / Outlines / Link Annotation / `/SMask` / `DeviceCMYK` structural checks.
+
+### Overall 35-PDF Comparison (`2026-12-13`, 111.02 MB Corpus)
+
+| Engine | Succeeded | Total Size (Before → After) | Weighted Savings | Mean SSIM | Mean PSNR | Avg Time | `qpdf` Clean | AcroForms Kept | Outlines Kept | Links Kept |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **FileCompressor.dev (Balanced)** | 35/35 | `111.02 MB → 20.28 MB` | **−81.74%** | **0.9660** | **75.33 dB** | 1,101 ms | **35/35** | **5/5** *(70/70 fields)* | **7/7** | **10/10** |
+| **FileCompressor.dev (Strong)** | 35/35 | `111.02 MB → 16.95 MB` | **−84.73%** | **0.9551** | **74.45 dB** | 747 ms | **35/35** | **5/5** *(70/70 fields)* | **7/7** | **10/10** |
+| Ghostscript `/ebook` (150 DPI) | 35/35 | `111.02 MB → 45.91 MB` | −58.65% | 0.9661 | 37.24 dB | 657 ms | 35/35 | **0/5** *(flattened/lost)* | 7/7 | 10/10 |
+| Ghostscript `/screen` (72 DPI) | 35/35 | `111.02 MB → 7.25 MB` | −93.47% | 0.9383 | 29.75 dB | 620 ms | 35/35 | **0/5** *(flattened/lost)* | 7/7 | 10/10 |
+| `qpdf` Lossless (ObjStreams + Flate 9) | 35/35 | `111.02 MB → 110.30 MB` | −0.65% | 1.0000 | 99.99 dB | 114 ms | 35/35 | 5/5 | 7/7 | 10/10 |
+
+### Matched-Quality Bucketing (Grouped by Measured Post-Compression SSIM)
+
+| Quality Tier | FileCompressor Balanced | FileCompressor Strong | Ghostscript `/ebook` | Ghostscript `/screen` | `qpdf` Lossless |
+|---|---|---|---|---|---|
+| **High Fidelity (`SSIM ≥ 0.98`)** | **24 files** · −76.73% weighted · SSIM 0.9989 · 93.23 dB | 23 files · −34.75% weighted · SSIM 0.9995 · 95.37 dB | 21 files · −26.48% weighted · SSIM 0.9928 · 43.22 dB | 14 files · −82.47% weighted · SSIM 0.9894 · 32.25 dB | 35 files · −0.65% weighted · SSIM 1.0000 |
+| **Balanced (`0.95 ≤ SSIM < 0.98`)** | 4 files · −76.44% weighted · SSIM 0.9631 · 45.53 dB | 2 files · −98.80% weighted · SSIM 0.9725 · 37.08 dB | 9 files · −96.74% weighted · SSIM 0.9732 · 27.38 dB | 9 files · −85.51% weighted · SSIM 0.9723 · 26.86 dB | 0 files |
+| **Strong (`SSIM < 0.95`)** | 7 files · −90.34% weighted · SSIM 0.8550 · 31.01 dB | 10 files · −85.23% weighted · SSIM 0.8493 · 33.80 dB | 5 files · −63.54% weighted · SSIM 0.8413 · 29.88 dB | 12 files · −94.71% weighted · SSIM 0.8531 · 29.01 dB | 0 files |
+
+### 8-Category Complex PDF Compatibility & Compression Matrix
+
+| Category (Files) | FC Balanced (Save / SSIM) | FC Strong (Save / SSIM) | GS `/ebook` (Save / SSIM) | Complex Feature Verification (`FileCompressor.dev`) |
+|---|---:|---:|---:|---|
+| **`text-legal`** (5) | **−48.40%** / `1.0000` | **−48.40%** / `1.0000` | −54.97% / `0.9887` | **PASS** — 100% vector text intact, XMP/PieceInfo stripped, 0 bloat on already-compact PDF (`GS` bloated +0.58%) |
+| **`academic-vector`** (5) | **−51.59%** / `0.9999` | **−55.01%** / `0.9998` | −65.15% / `0.9782` | **PASS** — Two-column math/Greek Unicode, dense vector plots & URI/internal links 100% intact *(lower pure-font reduction than GS)* |
+| **`ebook-manual`** (5, 52–120p) | **−73.24%** / `1.0000` | **−78.54%** / `1.0000` | −79.64% / `0.9865` | **PASS** — 120-page manual processed in <0.5s; 100% nested `/Outlines` bookmarks & clickable TOC `/GoTo` links preserved |
+| **`scanned-photo`** (5) | **−90.28%** / `0.8195` | **−95.83%** / `0.7650` | −25.52% / `0.8949` | **KNOWN LIMITATION** — Invisible `3 Tr` OCR layer 100% intact, high savings, but scan SSIM drops to `0.79–0.86` (Balanced) / `0.73–0.79` (Strong) vs GS `/ebook` `0.9267` on grayscale archive (`18`) |
+| **`design-transparency-cmyk`** (5) | **−35.12%** / `0.9685` | **−37.19%** / `0.9604` | −37.56% / `0.9725` | **MIXED / KNOWN LIMITATION** — RGBA `/SMask` & `ExtGState` **PASS** (`0` black boxes, `0` SMask dim mismatches, −85.8% to −93.8%); **`DeviceCMYK` rasters skipped untouched** (`23`: −0.12% vs GS −54.27%; `24`: −18.92% vs GS −43.02%) |
+| **`interactive-forms`** (4) | **−85.79%** / `0.9899` | **−92.35%** / `0.9798` | −4.47% / `0.9833` | **PASS** — 100% `AcroForm` fields, names, pre-filled text, checkboxes, radio groups & dropdowns kept (`GS` lost `0/5` forms!) |
+| **`multilingual-fonts`** (4) | **−74.92%** / `0.9880` | **−80.46%** / `0.9840` | −7.51% / `0.9709` | **PASS** — 100% `pdftotext` recall across diacritics, `ﬁ`/`ﬂ`/`ﬃ` ligatures, Greek, Cyrillic, Math, SC/TC Chinese & Japanese (`GS` broke Greek/Cyrillic & CJK `ToUnicode` CMaps on `31`–`32`!) |
+| **`large-stress`** (2, 18–27 MB) | **−97.90%** / `0.9804` | **−98.80%** / `0.9725` | −97.60% / `0.9463` | **PASS** — 18.25 MB → 532.6 KB (`3.96s`) & 27.06 MB → 443.9 KB (`3.69s`), duplicate XObjects merged, Outlines + AcroForm intact |
+
+### Mobile Constrained-Device Emulation (`iPhone 14` Viewport + 4× CPU Throttle) & Honest Capability Boundaries
+
+- **Emulated Mobile Stress (`6/6` Completed, `0` Crashes, Max Main-Thread Heap `8.5 MB`):** `01` Legal (2.73s), `14` 120-page E-Book (3.15s), `16` 5.67 MB Color Scan (5.30s, −88.75%), `21` 2.52 MB SMask Alpha Design (5.16s, −85.79%), `27` Interactive AcroForm (3.37s, −80.72%), and `34` 18.25 MB High-Res Portfolio (6.88s, −97.15%).
+- **Extra-Large Local Boundary Verification:** On desktop Chromium, a `125.23 MB` multi-page photo stress PDF completed in `4.19s` (`−99.7%`, `0` crashes), while `250.45 MB` cleanly triggered the `200 MB` desktop guard and `125.23 MB` cleanly triggered the `100 MB` mobile guard.
+- **Honest Known Limitations (Tracked in [`test/pdf-compatibility.spec.mjs`](./test/pdf-compatibility.spec.mjs)):**
+  1. **`DeviceCMYK` prepress rasters (`23`, `24`)** are currently left uncompressed (zero color corruption, SSIM `1.0000` / `0.9551`, but only `0.12%` savings on CMYK-only print proofs vs Ghostscript `-54.27%`).
+  2. **High-contrast full-page document scans (`16`–`20`)** experience sharper SSIM degradation (`0.79–0.86` Balanced, `0.73–0.79` Strong) than Ghostscript `/ebook` on grayscale text scans (`0.9267`) due to fixed `maxDim` downsampling + 4:2:0 chroma subsampling.
+  3. **Pure-font academic PDFs (`06`–`09`)** preserve pixel-perfect `SSIM 1.0000` but save less (`11–23%`) than Ghostscript (`26–38%`) because `FontFile2` stream deduplication is not yet implemented.
+  4. **Physical mobile hardware** (real iOS Safari Jetsam limits on 60–100 MB non-deduplicated PDFs) remains beyond headless Chromium emulation and requires physical device verification.
+
+---
+
+## 6. Legacy Reproducible Corpus Benchmark (`fc-bench-v2`, 6 Files / 15 Passes)
 
 Full JSON artifact: [`benchmarks/fc-bench-v2-chrome-results.json`](./benchmarks/fc-bench-v2-chrome-results.json)
 
@@ -182,15 +234,25 @@ Full JSON artifact: [`benchmarks/fc-bench-v2-chrome-results.json`](./benchmarks/
 │   ├── generate-real-office-fixtures.py # ECMA-376 fixture generator
 │   └── run-chrome-benchmark.mjs # Headless Chrome benchmark runner
 ├── test/
-│   └── ooxml-compressor.test.mjs # Pure Node unit tests for OOXML safety & integrity
-└── benchmarks/                # Versioned JSON artifacts from public GitHub Actions runs
+│   ├── ooxml-compressor.test.mjs # Pure Node unit tests for OOXML safety & integrity
+│   ├── ssim-metrics.test.mjs     # Unit tests for 11x11 Gaussian SSIM, PSNR & Unicode text recall
+│   └── pdf-compatibility.spec.mjs # 8-category complex PDF compatibility & non-regression assertions
+└── benchmarks/
+    ├── fc-bench-v3/
+    │   ├── generate-corpus.mjs   # Deterministic 35-PDF (8-category) generator + SHA-256 verifier
+    │   ├── run-benchmark.mjs     # Matched-quality 5-engine benchmark + Mobile 4x CPU stress runner
+    │   ├── manifest.json         # Exact byte sizes, page counts & SHA-256 hashes for all 35 PDFs
+    │   ├── lib/                  # Pure-JS builders, 11x11 Gaussian SSIM/PSNR, qpdf/poppler/pdf-lib inspector
+    │   ├── fonts/                # Minimal Apache-2.0 CJK subset font (52 KB) for cross-OS determinism
+    │   └── results/              # Latest real JSON & Markdown benchmark reports
+    └── *.json                    # Versioned JSON artifacts from public GitHub Actions runs
 ```
 
 ---
 
 ## Run & Verify Locally
 
-Requires **Node.js 22+** (plus Python 3.10+ and LibreOffice for `verify:office-open`):
+Requires **Node.js 22+**, plus `ghostscript`, `qpdf`, and `poppler-utils` (`pdftoppm`, `pdftotext`, `pdfinfo`) for `fc-bench-v3` (and Python 3.10+ + LibreOffice for `verify:office-open`):
 
 ```bash
 git clone https://github.com/guyuedumingx/filecompressor.git
@@ -198,6 +260,15 @@ cd filecompressor
 npm install
 npx playwright install chromium firefox webkit
 
+# fc-bench-v3 (35-PDF 8-Category Matched-Quality Benchmark & Complex Compatibility)
+npm run test:metrics       # Pure-Node SSIM / PSNR / text recall unit tests
+npm run bench:v3:verify    # Generate all 35 PDFs + assert 100% SHA-256 & qpdf --check=0
+npm run bench:v3:quick     # Fast 11-PDF (all 8 categories) 5-engine benchmark + mobile stress
+npm run bench:v3           # Full 35-PDF 5-engine benchmark + mobile 4x-CPU stress suite
+npm run test:pdf-compat    # Complex PDF compatibility & non-regression assertions
+node benchmarks/fc-bench-v3/generate-corpus.mjs --include-large # Also build 62MB/125MB stress PDFs
+
+# Existing verification & fc-bench-v2 suites
 npm run test:ooxml         # Pure OOXML Office unit tests
 npm run verify:privacy     # Automated Playwright Zero-Upload Privacy Audit (canary + offline)
 npm run verify:compat      # Multi-Browser Compatibility (Chromium, Firefox, WebKit)

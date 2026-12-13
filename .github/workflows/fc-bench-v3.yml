@@ -1,0 +1,99 @@
+name: fc-bench-v3 Matched-Quality PDF Benchmark & Complex Compatibility Suite
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Benchmark mode (quick = 11-PDF 8-category representative suite, full = all 35 PDFs)'
+        required: false
+        default: 'quick'
+        type: choice
+        options:
+          - quick
+          - full
+      target_url:
+        description: 'Target FileCompressor URL'
+        required: false
+        default: 'https://filecompressor.dev'
+        type: string
+  pull_request:
+    branches: [main]
+    paths:
+      - 'benchmarks/fc-bench-v3/**'
+      - 'test/ssim-metrics.test.mjs'
+      - 'test/pdf-compatibility.spec.mjs'
+      - '.github/workflows/fc-bench-v3.yml'
+      - 'package.json'
+  push:
+    branches: [main]
+    paths:
+      - 'benchmarks/fc-bench-v3/**'
+      - 'test/ssim-metrics.test.mjs'
+      - 'test/pdf-compatibility.spec.mjs'
+      - '.github/workflows/fc-bench-v3.yml'
+  schedule:
+    - cron: '0 8 * * 1'
+
+jobs:
+  fc-bench-v3-verify:
+    name: Corpus SHA-256 + SSIM Unit Tests + Complex PDF Compatibility & Benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Ghostscript, qpdf & Poppler PDF inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ghostscript qpdf poppler-utils poppler-data
+          gs --version
+          qpdf --version
+          pdftoppm -v
+
+      - name: Install Node dependencies & Playwright Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Run pure-Node SSIM / PSNR / text fidelity unit tests
+        run: npm run test:metrics
+
+      - name: Generate all 35 fc-bench-v3 PDFs and verify 100% SHA-256 determinism + qpdf --check
+        run: npm run bench:v3:verify
+
+      - name: Run fc-bench-v3 Matched-Quality Benchmark & Mobile 4x-CPU Stress Suite
+        env:
+          BENCH_MODE: ${{ github.event_name == 'schedule' && 'full' || (github.event.inputs.mode || 'quick') }}
+          TARGET_URL: ${{ github.event.inputs.target_url || 'https://filecompressor.dev' }}
+        run: |
+          node benchmarks/fc-bench-v3/run-benchmark.mjs \
+            --url "$TARGET_URL" \
+            --mode "$BENCH_MODE" \
+            --out-json benchmarks/fc-bench-v3/results/ci-results.json \
+            --out-md benchmarks/fc-bench-v3/results/ci-report.md
+
+      - name: Run Complex PDF Compatibility & Non-Regression Assertions
+        env:
+          FC_BENCH_RESULTS_PATH: benchmarks/fc-bench-v3/results/ci-results.json
+        run: npm run test:pdf-compat
+
+      - name: Append Benchmark Summary to GitHub Step Summary
+        if: always()
+        run: |
+          if [ -f benchmarks/fc-bench-v3/results/ci-report.md ]; then
+            cat benchmarks/fc-bench-v3/results/ci-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload fc-bench-v3 JSON & Markdown Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fc-bench-v3-reports
+          path: |
+            benchmarks/fc-bench-v3/manifest.json
+            benchmarks/fc-bench-v3/results/ci-results.json
+            benchmarks/fc-bench-v3/results/ci-report.md
