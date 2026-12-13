@@ -149,49 +149,51 @@ Full JSON artifacts: [`benchmarks/browser-compatibility-report.json`](./benchmar
 
 Full JSON artifact: [`benchmarks/fc-bench-v3/results/latest-results.json`](./benchmarks/fc-bench-v3/results/latest-results.json) · Full Markdown report: [`benchmarks/fc-bench-v3/results/latest-report.md`](./benchmarks/fc-bench-v3/results/latest-report.md) · SHA-256 Corpus Manifest: [`benchmarks/fc-bench-v3/manifest.json`](./benchmarks/fc-bench-v3/manifest.json)
 
-`fc-bench-v3` upgrades our open benchmark suite from 6 general assets (`fc-bench-v2`) to **35 deterministic, zero-copyright-risk, spec-valid (`qpdf --check` exit 0) PDFs across 8 real-world document categories** (`111.02 MB` total; reproducible byte-for-byte on Linux arm64/x86_64, macOS, and Windows via `npm run bench:v3:verify`, plus optional `62 MB` / `125 MB` local stress fixtures via `--include-large`).
+`fc-bench-v3` upgrades our open benchmark suite from 6 general assets (`fc-bench-v2`) to **35 deterministic, zero-copyright-risk, spec-valid (`qpdf --check` exit 0) PDFs across 8 real-world document categories** (`110.89 MB` total; reproducible byte-for-byte on Linux arm64/x86_64, macOS, and Windows via `npm run bench:v3:verify`, plus optional `62 MB` / `125 MB` local stress fixtures via `--include-large`).
 
-Every PDF is executed in real life against live [`https://filecompressor.dev/pdf`](https://filecompressor.dev/pdf) (**Balanced** & **Strong** presets in Playwright Chromium with `0 B` upload network auditing) alongside local **Ghostscript `10.02.1`** (`/ebook` 150 DPI & `/screen` 72 DPI) and **`qpdf 11.9.0`** (lossless object streams + DEFLATE L9), then scored automatically with 120 DPI `pdftoppm` rendering, Wang et al. 11×11 Gaussian **SSIM**, full-frame RGB **PSNR (dB)**, `pdftotext` Unicode recall, and `pdf-lib` AcroForm / Outlines / Link Annotation / `/SMask` / `DeviceCMYK` structural checks.
+Every PDF is executed in real life against live [`https://filecompressor.dev/pdf`](https://filecompressor.dev/pdf) (**Balanced** & **Strong** presets in Playwright Chromium with `0 B` upload network auditing) alongside local **Ghostscript `10.02.1`** (`/ebook` 150 DPI & `/screen` 72 DPI) and **`qpdf 11.9.0`** (lossless object streams + DEFLATE L9), then scored automatically with image-aware 120 DPI `pdftoppm` page sampling (always covering image-bearing pages alongside cover/final pages), Wang et al. 11×11 Gaussian **SSIM**, whole-sample pooled finite RGB **PSNR (dB)** strictly separated from **Pixel-Identical (`∞ dB`)** files, `pdftotext` Unicode recall, and `pdf-lib` AcroForm / Outlines / Link Annotation / `/SMask` / `DeviceCMYK` structural checks.
 
-### Overall 35-PDF Comparison (`2026-12-13`, 111.02 MB Corpus)
+### Overall 35-PDF Comparison (`2026-12-13`, 110.89 MB Corpus)
 
-| Engine | Succeeded | Total Size (Before → After) | Weighted Savings | Mean SSIM | Mean PSNR | Avg Time | `qpdf` Clean | AcroForms Kept | Outlines Kept | Links Kept |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **FileCompressor.dev (Balanced)** | 35/35 | `111.02 MB → 20.28 MB` | **−81.74%** | **0.9660** | **75.33 dB** | 1,101 ms | **35/35** | **5/5** *(70/70 fields)* | **7/7** | **10/10** |
-| **FileCompressor.dev (Strong)** | 35/35 | `111.02 MB → 16.95 MB` | **−84.73%** | **0.9551** | **74.45 dB** | 747 ms | **35/35** | **5/5** *(70/70 fields)* | **7/7** | **10/10** |
-| Ghostscript `/ebook` (150 DPI) | 35/35 | `111.02 MB → 45.91 MB` | −58.65% | 0.9661 | 37.24 dB | 657 ms | 35/35 | **0/5** *(flattened/lost)* | 7/7 | 10/10 |
-| Ghostscript `/screen` (72 DPI) | 35/35 | `111.02 MB → 7.25 MB` | −93.47% | 0.9383 | 29.75 dB | 620 ms | 35/35 | **0/5** *(flattened/lost)* | 7/7 | 10/10 |
-| `qpdf` Lossless (ObjStreams + Flate 9) | 35/35 | `111.02 MB → 110.30 MB` | −0.65% | 1.0000 | 99.99 dB | 114 ms | 35/35 | 5/5 | 7/7 | 10/10 |
+*PSNR methodology: `Pixel-Identical (∞ dB)` counts files with `pooledMSE = 0`. `Finite Lossy PSNR` averages whole-sample pooled PSNR strictly across files with actual lossy pixel differences (`pooledMSE > 0`), never mixing infinity sentinels into arithmetic means.*
+
+| Engine | Succeeded | Total Size (Before → After) | Weighted Savings | Mean SSIM | Pixel-Identical (`∞ dB`) | Finite Lossy PSNR | Avg Time | `qpdf` Clean | AcroForms Kept | Outlines Kept | Links Kept |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **FileCompressor.dev (Balanced)** | 35/35 | `110.89 MB → 20.14 MB` | **−81.84%** | **0.9650** | **17/35** | **40.02 dB** *(18)* | 1,639 ms | **35/35** | **5/5** *(70/70 fields)* | **7/7** | **10/10** |
+| **FileCompressor.dev (Strong)** | 35/35 | `110.89 MB → 16.81 MB` | **−84.84%** | **0.9528** | **17/35** | **37.45 dB** *(18)* | 1,031 ms | **35/35** | **5/5** *(70/70 fields)* | **7/7** | **10/10** |
+| Ghostscript `/ebook` (150 DPI) | 35/35 | `110.89 MB → 45.89 MB` | −58.62% | 0.9636 | 3/35 | 30.32 dB *(32)* | 838 ms | 35/35 | **0/5** *(flattened/lost)* | 7/7 | 10/10 |
+| Ghostscript `/screen` (72 DPI) | 35/35 | `110.89 MB → 7.23 MB` | −93.48% | 0.9358 | 0/35 | 28.87 dB *(35)* | 812 ms | 35/35 | **0/5** *(flattened/lost)* | 7/7 | 10/10 |
+| `qpdf` Lossless (ObjStreams + Flate 9) | 35/35 | `110.89 MB → 110.16 MB` | −0.65% | 1.0000 | 35/35 | N/A *(all exact)* | 155 ms | 35/35 | 5/5 | 7/7 | 10/10 |
 
 ### Matched-Quality Bucketing (Grouped by Measured Post-Compression SSIM)
 
 | Quality Tier | FileCompressor Balanced | FileCompressor Strong | Ghostscript `/ebook` | Ghostscript `/screen` | `qpdf` Lossless |
 |---|---|---|---|---|---|
-| **High Fidelity (`SSIM ≥ 0.98`)** | **24 files** · −76.73% weighted · SSIM 0.9989 · 93.23 dB | 23 files · −34.75% weighted · SSIM 0.9995 · 95.37 dB | 21 files · −26.48% weighted · SSIM 0.9928 · 43.22 dB | 14 files · −82.47% weighted · SSIM 0.9894 · 32.25 dB | 35 files · −0.65% weighted · SSIM 1.0000 |
-| **Balanced (`0.95 ≤ SSIM < 0.98`)** | 4 files · −76.44% weighted · SSIM 0.9631 · 45.53 dB | 2 files · −98.80% weighted · SSIM 0.9725 · 37.08 dB | 9 files · −96.74% weighted · SSIM 0.9732 · 27.38 dB | 9 files · −85.51% weighted · SSIM 0.9723 · 26.86 dB | 0 files |
-| **Strong (`SSIM < 0.95`)** | 7 files · −90.34% weighted · SSIM 0.8550 · 31.01 dB | 10 files · −85.23% weighted · SSIM 0.8493 · 33.80 dB | 5 files · −63.54% weighted · SSIM 0.8413 · 29.88 dB | 12 files · −94.71% weighted · SSIM 0.8531 · 29.01 dB | 0 files |
+| **High Fidelity (`SSIM ≥ 0.98`)** | **24 files** *(17 exact)* · −76.99% weighted · SSIM 0.9987 · Lossy PSNR 51.35 dB | 23 files *(17 exact)* · −35.12% weighted · SSIM 0.9991 · Lossy PSNR 52.14 dB | 21 files *(3 exact)* · −26.43% weighted · SSIM 0.9923 · Lossy PSNR 33.21 dB | 13 files *(0 exact)* · −75.36% weighted · SSIM 0.9893 · Lossy PSNR 31.79 dB | 35 files *(35 exact)* · −0.65% weighted · SSIM 1.0000 |
+| **Balanced (`0.95 ≤ SSIM < 0.98`)** | 3 files · −75.15% weighted · SSIM 0.9609 · Lossy PSNR 37.66 dB | 2 files · −98.80% weighted · SSIM 0.9693 · Lossy PSNR 28.07 dB | 9 files · −96.79% weighted · SSIM 0.9728 · Lossy PSNR 26.69 dB | 10 files · −87.04% weighted · SSIM 0.9727 · Lossy PSNR 26.96 dB | 0 files |
+| **Strong (`SSIM < 0.95`)** | 8 files · −90.14% weighted · SSIM 0.8652 · Lossy PSNR 31.00 dB | 10 files · −85.23% weighted · SSIM 0.8428 · Lossy PSNR 30.50 dB | 5 files · −63.54% weighted · SSIM 0.8263 · Lossy PSNR 26.46 dB | 12 files · −94.71% weighted · SSIM 0.8469 · Lossy PSNR 27.29 dB | 0 files |
 
 ### 8-Category Complex PDF Compatibility & Compression Matrix
 
 | Category (Files) | FC Balanced (Save / SSIM) | FC Strong (Save / SSIM) | GS `/ebook` (Save / SSIM) | Complex Feature Verification (`FileCompressor.dev`) |
 |---|---:|---:|---:|---|
 | **`text-legal`** (5) | **−48.40%** / `1.0000` | **−48.40%** / `1.0000` | −54.97% / `0.9887` | **PASS** — 100% vector text intact, XMP/PieceInfo stripped, 0 bloat on already-compact PDF (`GS` bloated +0.58%) |
-| **`academic-vector`** (5) | **−51.59%** / `0.9999` | **−55.01%** / `0.9998` | −65.15% / `0.9782` | **PASS** — Two-column math/Greek Unicode, dense vector plots & URI/internal links 100% intact *(lower pure-font reduction than GS)* |
-| **`ebook-manual`** (5, 52–120p) | **−73.24%** / `1.0000` | **−78.54%** / `1.0000` | −79.64% / `0.9865` | **PASS** — 120-page manual processed in <0.5s; 100% nested `/Outlines` bookmarks & clickable TOC `/GoTo` links preserved |
-| **`scanned-photo`** (5) | **−90.28%** / `0.8195` | **−95.83%** / `0.7650` | −25.52% / `0.8949` | **KNOWN LIMITATION** — Invisible `3 Tr` OCR layer 100% intact, high savings, but scan SSIM drops to `0.79–0.86` (Balanced) / `0.73–0.79` (Strong) vs GS `/ebook` `0.9267` on grayscale archive (`18`) |
-| **`design-transparency-cmyk`** (5) | **−35.12%** / `0.9685` | **−37.19%** / `0.9604` | −37.56% / `0.9725` | **MIXED / KNOWN LIMITATION** — RGBA `/SMask` & `ExtGState` **PASS** (`0` black boxes, `0` SMask dim mismatches, −85.8% to −93.8%); **`DeviceCMYK` rasters skipped untouched** (`23`: −0.12% vs GS −54.27%; `24`: −18.92% vs GS −43.02%) |
-| **`interactive-forms`** (4) | **−85.79%** / `0.9899` | **−92.35%** / `0.9798` | −4.47% / `0.9833` | **PASS** — 100% `AcroForm` fields, names, pre-filled text, checkboxes, radio groups & dropdowns kept (`GS` lost `0/5` forms!) |
-| **`multilingual-fonts`** (4) | **−74.92%** / `0.9880` | **−80.46%** / `0.9840` | −7.51% / `0.9709` | **PASS** — 100% `pdftotext` recall across diacritics, `ﬁ`/`ﬂ`/`ﬃ` ligatures, Greek, Cyrillic, Math, SC/TC Chinese & Japanese (`GS` broke Greek/Cyrillic & CJK `ToUnicode` CMaps on `31`–`32`!) |
-| **`large-stress`** (2, 18–27 MB) | **−97.90%** / `0.9804` | **−98.80%** / `0.9725` | −97.60% / `0.9463` | **PASS** — 18.25 MB → 532.6 KB (`3.96s`) & 27.06 MB → 443.9 KB (`3.69s`), duplicate XObjects merged, Outlines + AcroForm intact |
+| **`academic-vector`** (5) | **−56.24%** / `0.9998` | **−59.98%** / `0.9995` | −63.50% / `0.9776` | **PASS** — Two-column math/Greek Unicode, dense vector plots & URI/internal links 100% intact *(lower pure-font reduction than GS)* |
+| **`ebook-manual`** (5, 52–120p) | **−73.90%** / `0.9991` | **−79.25%** / `0.9985` | −79.58% / `0.9845` | **PASS** — 120-page manual processed in <0.6s; 100% nested `/Outlines` bookmarks & clickable TOC `/GoTo` links preserved; image-aware sampling verifies compressed JPEG plates (`13`: `0.9971` / `0.9951`, `15`: `0.9986` / `0.9975`) |
+| **`scanned-photo`** (5) | **−90.28%** / `0.8194` | **−95.83%** / `0.7650` | −25.52% / `0.8950` | **KNOWN LIMITATION** — Invisible `3 Tr` OCR layer 100% intact, high savings, but scan SSIM drops to `0.79–0.86` (Balanced) / `0.73–0.79` (Strong) vs GS `/ebook` `0.9268` on grayscale archive (`18`) |
+| **`design-transparency-cmyk`** (5) | **−35.12%** / `0.9686` | **−37.19%** / `0.9608` | −37.56% / `0.9729` | **MIXED / KNOWN LIMITATION** — RGBA `/SMask` & `ExtGState` **PASS** (`0` black boxes, `0` SMask dim mismatches, −85.8% to −93.8%); **`DeviceCMYK` rasters skipped untouched** (`23`: −0.12% vs GS −54.27%; `24`: −18.92% vs GS −43.02%) |
+| **`interactive-forms`** (4) | **−85.79%** / `0.9823` | **−92.35%** / `0.9632` | −4.47% / `0.9708` | **PASS** — 100% `AcroForm` fields, names, pre-filled text, checkboxes, radio groups & dropdowns kept (`GS` lost `0/5` forms!) |
+| **`multilingual-fonts`** (4) | **−74.87%** / `0.9880` | **−80.41%** / `0.9840` | −7.51% / `0.9707` | **PASS** — 100% `pdftotext` recall across diacritics, `ﬁ`/`ﬂ`/`ﬃ` ligatures, Greek, Cyrillic, Math, SC/TC Chinese & Japanese (`GS` broke Greek/Cyrillic & CJK `ToUnicode` CMaps on `31`–`32`!) |
+| **`large-stress`** (2, 18–27 MB) | **−97.90%** / `0.9789` | **−98.80%** / `0.9693` | −97.60% / `0.9325` | **PASS** — 18.25 MB → 532.6 KB & 27.06 MB → 443.9 KB, duplicate XObjects merged, Outlines + AcroForm intact |
 
 ### Mobile Constrained-Device Emulation (`iPhone 14` Viewport + 4× CPU Throttle) & Honest Capability Boundaries
 
-- **Emulated Mobile Stress (`6/6` Completed, `0` Crashes, Max Main-Thread Heap `8.5 MB`):** `01` Legal (2.73s), `14` 120-page E-Book (3.15s), `16` 5.67 MB Color Scan (5.30s, −88.75%), `21` 2.52 MB SMask Alpha Design (5.16s, −85.79%), `27` Interactive AcroForm (3.37s, −80.72%), and `34` 18.25 MB High-Res Portfolio (6.88s, −97.15%).
-- **Extra-Large Local Boundary Verification:** On desktop Chromium, a `125.23 MB` multi-page photo stress PDF completed in `4.19s` (`−99.7%`, `0` crashes), while `250.45 MB` cleanly triggered the `200 MB` desktop guard and `125.23 MB` cleanly triggered the `100 MB` mobile guard.
+- **Emulated Mobile Stress (`6/6` Completed, `0` Crashes, Zero-Upload Audit `PASS (0 B)`, Max Main-Thread Heap `8.4 MB`):** `01` Legal (4.41s), `14` 120-page E-Book (4.43s, −35.55%), `16` 5.67 MB Color Scan (9.55s, −88.75%), `21` 2.52 MB SMask Alpha Design (8.47s, −85.79%), `27` Interactive AcroForm (4.94s, −80.72%), and `34` 18.25 MB High-Res Portfolio (11.06s, −97.15%).
+- **Optional Local Extra-Large Stress Fixtures (`--include-large`, outside `latest-results.json`):** Running `node benchmarks/fc-bench-v3/generate-corpus.mjs --include-large` deterministically creates two additional local stress PDFs (`36-stress-large-60mb.pdf`, ~62 MB, and `37-stress-xlarge-120mb.pdf`, ~125.23 MB). In manual local Playwright verification on `37-stress-xlarge-120mb.pdf`, desktop Chromium compressed `125.23 MB → 382.5 KB` (−99.7%, `4.19s`, `0` crashes), while mobile viewport emulation cleanly enforced the `100 MB` mobile browser guard without crashing.
 - **Honest Known Limitations (Tracked in [`test/pdf-compatibility.spec.mjs`](./test/pdf-compatibility.spec.mjs)):**
-  1. **`DeviceCMYK` prepress rasters (`23`, `24`)** are currently left uncompressed (zero color corruption, SSIM `1.0000` / `0.9551`, but only `0.12%` savings on CMYK-only print proofs vs Ghostscript `-54.27%`).
-  2. **High-contrast full-page document scans (`16`–`20`)** experience sharper SSIM degradation (`0.79–0.86` Balanced, `0.73–0.79` Strong) than Ghostscript `/ebook` on grayscale text scans (`0.9267`) due to fixed `maxDim` downsampling + 4:2:0 chroma subsampling.
-  3. **Pure-font academic PDFs (`06`–`09`)** preserve pixel-perfect `SSIM 1.0000` but save less (`11–23%`) than Ghostscript (`26–38%`) because `FontFile2` stream deduplication is not yet implemented.
+  1. **`DeviceCMYK` prepress rasters (`23`, `24`)** are currently left uncompressed (zero color corruption, SSIM `1.0000` / `0.9552`, but only `0.12%` savings on CMYK-only print proofs vs Ghostscript `−54.27%`).
+  2. **High-contrast full-page document scans (`16`–`20`)** experience sharper SSIM degradation (`0.79–0.86` Balanced, `0.73–0.79` Strong) than Ghostscript `/ebook` on grayscale text scans (`0.9268`) due to fixed `maxDim` downsampling + 4:2:0 chroma subsampling.
+  3. **Pure-font academic PDFs (`06`–`09`)** preserve pixel-perfect `SSIM 1.0000` (`∞ dB`) but save slightly less (`14–25%`) than Ghostscript (`19–25%`) because `FontFile2` stream deduplication is not yet implemented.
   4. **Physical mobile hardware** (real iOS Safari Jetsam limits on 60–100 MB non-deduplicated PDFs) remains beyond headless Chromium emulation and requires physical device verification.
 
 ---

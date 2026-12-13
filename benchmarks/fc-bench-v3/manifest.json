@@ -4,7 +4,7 @@
   "generatedWith": "pure-js deterministic (pdf-lib@1.17.1 + @pdf-lib/fontkit@1.1.1 + jpeg-js@0.4.4 + fflate@0.8.3)",
   "totalStandardFiles": 35,
   "totalCategories": 8,
-  "totalStandardBytes": 116271167,
+  "totalStandardBytes": 116271696,
   "categoryCounts": {
     "text-legal": 5,
     "academic-vector": 5,
@@ -974,12 +974,15 @@
         "cjk-tc",
         "japanese"
       ],
-      "bytes": 48864,
+      "bytes": 49393,
       "pages": 5,
-      "extractedTextChars": 3587,
+      "extractedTextChars": 3557,
       "qpdfCheckExit": 0,
-      "sha256": "8285a531517653deb469867b3d6f4ae0ad8542f7433210f500e2938f4288797d",
+      "sha256": "fa78a403bf158768bb86e084301a367b374278a723dc468516769ec6fb80a4f3",
       "mustContainTokens": [
+        "第一章",
+        "技术规范",
+        "交互表单",
         "文件压缩引擎",
         "瀏覽器本地處理",
         "日本語テスト",
@@ -1005,7 +1008,7 @@
       "pages": 4,
       "extractedTextChars": 817,
       "qpdfCheckExit": 0,
-      "sha256": "7020c150592c9eb1adb50c6b6575a2faf03b2d6fa794176e8f7b5e7a674dd446",
+      "sha256": "08ff65738d3fd0f105adf3f1e4f30b58dc90db9ba09dd0504ad04f3ab0b33832",
       "mustContainTokens": [
         "多语种产品手册",
         "完全ローカル処理",

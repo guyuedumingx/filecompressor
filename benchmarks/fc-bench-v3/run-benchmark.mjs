@@ -359,7 +359,7 @@ class FileCompressorBrowserRunner {
   }
 }
 
-// Mobile constrained-device stress emulation (iPhone-class viewport + 4x CPU slowdown + heap/crash watch)
+// Mobile constrained-device stress emulation (iPhone-class viewport + 4x CPU slowdown + heap/crash + 0-byte upload audit)
 async function runMobileStressSuite(baseUrl, manifestFiles) {
   const executablePath = detectChromiumExecutable();
   const browser = await chromium.launch({
@@ -370,6 +370,17 @@ async function runMobileStressSuite(baseUrl, manifestFiles) {
   const selected = MOBILE_SAMPLE_IDS
     .map((id) => manifestFiles.find((f) => f.id === id))
     .filter(Boolean);
+
+  const mobileUploadAudit = {
+    totalBrowserRuns: 0,
+    nonAnalyticsPostPutCount: 0,
+    largePostBodiesCount: 0,
+    binaryPdfLeakCount: 0,
+    filenameLeakCount: 0,
+    analyticsPostCount: 0,
+    maxAnalyticsPostBytes: 0,
+    leaks: [],
+  };
 
   const results = [];
   for (const fileMeta of selected) {
@@ -386,6 +397,45 @@ async function runMobileStressSuite(baseUrl, manifestFiles) {
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+
+    let activeWindow = false;
+    context.on('request', (req) => {
+      if (!activeWindow) return;
+      const url = req.url();
+      if (url.startsWith('blob:') || url.startsWith('data:')) return;
+      const method = req.method();
+      const postBuf = req.postDataBuffer();
+      const postBytes = postBuf ? postBuf.length : 0;
+      const isAnalytics = classifyAnalyticsHost(url);
+      if (['POST', 'PUT', 'PATCH'].includes(method)) {
+        if (isAnalytics) {
+          mobileUploadAudit.analyticsPostCount++;
+          if (postBytes > mobileUploadAudit.maxAnalyticsPostBytes) mobileUploadAudit.maxAnalyticsPostBytes = postBytes;
+          if (postBuf && postBuf.includes(Buffer.from('%PDF-'))) {
+            mobileUploadAudit.binaryPdfLeakCount++;
+            mobileUploadAudit.leaks.push({ type: 'mobile_pdf_magic_in_analytics', method, url, postBytes });
+          }
+          if (postBytes > 16384) {
+            mobileUploadAudit.largePostBodiesCount++;
+            mobileUploadAudit.leaks.push({ type: 'mobile_oversized_analytics_body', method, url, postBytes });
+          }
+        } else {
+          mobileUploadAudit.nonAnalyticsPostPutCount++;
+          mobileUploadAudit.leaks.push({ type: 'mobile_post_put', method, url, postBytes });
+          if (postBytes > 2048) {
+            mobileUploadAudit.largePostBodiesCount++;
+            mobileUploadAudit.leaks.push({ type: 'mobile_large_body', method, url, postBytes });
+          }
+        }
+      }
+      const needle = fileMeta.filename.toLowerCase();
+      const postStr = (req.postData() || '').toLowerCase();
+      const hdrStr = JSON.stringify(req.headers()).toLowerCase();
+      if (url.toLowerCase().includes(needle) || postStr.includes(needle) || hdrStr.includes(needle)) {
+        mobileUploadAudit.filenameLeakCount++;
+        mobileUploadAudit.leaks.push({ type: 'mobile_filename_leak', filename: fileMeta.filename, url });
+      }
+    });
 
     let crashed = false;
     const pageErrors = [];
@@ -411,6 +461,8 @@ async function runMobileStressSuite(baseUrl, manifestFiles) {
     try {
       await gotoSafe(page, `${baseUrl}/pdf`);
       await page.click('[data-fc-pdfpreset="balanced"]');
+      mobileUploadAudit.totalBrowserRuns++;
+      activeWindow = true;
       await page.setInputFiles('[data-fc-input]', [filePath]);
       const st = await page.waitForFunction(
         () => {
@@ -481,18 +533,25 @@ async function runMobileStressSuite(baseUrl, manifestFiles) {
       });
       console.error(`  [Mobile 4xCPU] [${fileMeta.id}] ${fileMeta.filename}: FAILED (${String(err?.message || err).slice(0, 120)})`);
     } finally {
+      activeWindow = false;
       polling = false;
       await pollHeap.catch(() => {});
       await context.close().catch(() => {});
     }
   }
   await browser.close();
+  mobileUploadAudit.pass =
+    mobileUploadAudit.nonAnalyticsPostPutCount === 0 &&
+    mobileUploadAudit.largePostBodiesCount === 0 &&
+    mobileUploadAudit.binaryPdfLeakCount === 0 &&
+    mobileUploadAudit.filenameLeakCount === 0;
   return {
     profile: 'iPhone 14 viewport (390x844 @3x, isMobile, touch) + CDP 4x CPU throttling',
     testedFiles: results.length,
     completedCount: results.filter((r) => r.status === 'done').length,
     crashedCount: results.filter((r) => r.crashed).length,
     maxPeakHeapMb: Math.max(0, ...results.map((r) => r.peakHeapMb || 0)),
+    uploadAudit: mobileUploadAudit,
     results,
   };
 }
@@ -570,10 +629,11 @@ export function detectDefects(fileMeta, engineId, run) {
     });
   }
   if (ev.visual.meanSsim !== null && ev.visual.meanSsim < 0.85) {
+    const psnrLbl = ev.visual.pooledPsnr !== null ? `${ev.visual.pooledPsnr} dB` : '∞ dB';
     defects.push({
       code: 'severe_visual_degradation',
       severity: 'P1',
-      detail: `Low visual SSIM=${ev.visual.meanSsim}, PSNR=${ev.visual.meanPsnr} dB, maxMeanRgbDiff=${ev.visual.maxMeanRgbDiff}`,
+      detail: `Low visual SSIM=${ev.visual.meanSsim}, pooledPSNR=${psnrLbl}, maxMeanRgbDiff=${ev.visual.maxMeanRgbDiff}`,
     });
   }
   // Performance / compression capability gap: CMYK raster streams skipped uncompressed
@@ -628,6 +688,9 @@ function buildAggregates(records, manifestFiles) {
     const totalComp = okRows.reduce((s, r) => s + r.eval.compBytes, 0);
     const weightedSavings = totalOrig > 0 ? Number((((totalOrig - totalComp) / totalOrig) * 100).toFixed(2)) : 0;
 
+    const pixelIdenticalRows = okRows.filter((r) => r.eval.visual.pixelIdentical);
+    const lossyRows = okRows.filter((r) => !r.eval.visual.pixelIdentical && r.eval.visual.pooledPsnr !== null);
+
     byEngine[eng.id] = {
       label: eng.label,
       tested: rows.length,
@@ -640,7 +703,9 @@ function buildAggregates(records, manifestFiles) {
       medianSavingsPct: median(okRows.map((r) => r.eval.savingsPct)),
       meanSsim: mean(okRows.map((r) => r.eval.visual.meanSsim)),
       medianSsim: median(okRows.map((r) => r.eval.visual.meanSsim)),
-      meanPsnr: mean(okRows.map((r) => r.eval.visual.meanPsnr)),
+      pixelIdenticalCount: pixelIdenticalRows.length,
+      lossyFilesCount: lossyRows.length,
+      meanLossyPsnrDb: lossyRows.length > 0 ? Number(mean(lossyRows.map((r) => r.eval.visual.pooledPsnr)).toFixed(2)) : null,
       meanDurationMs: Math.round(mean(okRows.map((r) => r.durationMs)) || 0),
       maxPeakHeapMb: Math.max(0, ...rows.map((r) => r.peakHeapMb || 0)),
       qpdfCleanCount: okRows.filter((r) => r.eval.qpdf.exitCode === 0).length,
@@ -666,12 +731,16 @@ function buildAggregates(records, manifestFiles) {
       const bRows = okRows.filter((r) => r.eval.visual.bucket === b);
       const bOrig = bRows.reduce((s, r) => s + r.eval.origBytes, 0);
       const bComp = bRows.reduce((s, r) => s + r.eval.compBytes, 0);
+      const bExact = bRows.filter((r) => r.eval.visual.pixelIdentical);
+      const bLossy = bRows.filter((r) => !r.eval.visual.pixelIdentical && r.eval.visual.pooledPsnr !== null);
       matchedQuality[eng.id][b] = {
         count: bRows.length,
+        pixelIdenticalCount: bExact.length,
+        lossyFilesCount: bLossy.length,
         weightedSavingsPct: bOrig > 0 ? Number((((bOrig - bComp) / bOrig) * 100).toFixed(2)) : null,
         meanSavingsPct: mean(bRows.map((r) => r.eval.savingsPct)),
         meanSsim: mean(bRows.map((r) => r.eval.visual.meanSsim)),
-        meanPsnr: mean(bRows.map((r) => r.eval.visual.meanPsnr)),
+        meanLossyPsnrDb: bLossy.length > 0 ? Number(mean(bLossy.map((r) => r.eval.visual.pooledPsnr)).toFixed(2)) : null,
         meanDurationMs: bRows.length ? Math.round(mean(bRows.map((r) => r.durationMs)) || 0) : null,
       };
     }
@@ -684,12 +753,15 @@ function buildAggregates(records, manifestFiles) {
       const rows = records.filter((r) => r.category === cat && r.engine === eng.id && r.ok);
       const totO = rows.reduce((s, r) => s + r.eval.origBytes, 0);
       const totC = rows.reduce((s, r) => s + r.eval.compBytes, 0);
+      const cExact = rows.filter((r) => r.eval.visual.pixelIdentical).length;
+      const cLossy = rows.filter((r) => !r.eval.visual.pixelIdentical && r.eval.visual.pooledPsnr !== null);
       byCategoryAndEngine[cat][eng.id] = {
         count: rows.length,
+        pixelIdenticalCount: cExact,
         weightedSavingsPct: totO > 0 ? Number((((totO - totC) / totO) * 100).toFixed(2)) : null,
         meanSavingsPct: mean(rows.map((r) => r.eval.savingsPct)),
         meanSsim: mean(rows.map((r) => r.eval.visual.meanSsim)),
-        meanPsnr: mean(rows.map((r) => r.eval.visual.meanPsnr)),
+        meanLossyPsnrDb: cLossy.length > 0 ? Number(mean(cLossy.map((r) => r.eval.visual.pooledPsnr)).toFixed(2)) : null,
         meanTextRecall: mean(rows.filter((r) => r.eval.textFidelity.origChars >= 30).map((r) => r.eval.textFidelity.charRecall)),
         meanDurationMs: rows.length ? Math.round(mean(rows.map((r) => r.durationMs)) || 0) : null,
       };
@@ -714,14 +786,15 @@ function generateMarkdownReport(report) {
 
   lines.push('## 1. Overall Engine Summary (All Tested PDFs)');
   lines.push('');
-  lines.push('*Note: `Main-Thread Heap` measures Chromium `performance.memory.usedJSHeapSize` on the page thread; WebAssembly codecs execute inside an isolated Web Worker.*');
+  lines.push('*Methodology note: `Pixel-Identical (∞ dB)` counts files with zero sampled pixel error (`pooledMSE = 0`). `Finite Lossy PSNR` averages whole-sample pooled PSNR strictly across files with actual lossy pixel changes (`pooledMSE > 0`) — never mixing sentinel infinity placeholders into arithmetic means. `Main-Thread Heap` measures Chromium `performance.memory.usedJSHeapSize` on the page thread; WebAssembly codecs execute inside an isolated Web Worker.*');
   lines.push('');
-  lines.push('| Engine | Succeeded | Total Bytes (Before → After) | Weighted Savings | Mean SSIM | Mean PSNR | Avg Time | Main-Thread Heap | qpdf Clean | Forms Kept | Outlines Kept | Links Kept |');
-  lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  lines.push('| Engine | Succeeded | Total Bytes (Before → After) | Weighted Savings | Mean SSIM | Pixel-Identical (∞ dB) | Finite Lossy PSNR | Avg Time | Main-Thread Heap | qpdf Clean | Forms Kept | Outlines Kept | Links Kept |');
+  lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const eng of ENGINES) {
     const s = aggregates.byEngine[eng.id];
+    const psnrCol = s.meanLossyPsnrDb !== null ? `${s.meanLossyPsnrDb.toFixed(2)} dB (${s.lossyFilesCount})` : 'N/A (all exact)';
     lines.push(
-      `| **${s.label}** | ${s.succeeded}/${s.tested} | ${fmtBytes(s.totalOrigBytes)} → ${fmtBytes(s.totalCompBytes)} | **${s.weightedSavingsPct.toFixed(2)}%** | ${s.meanSsim !== null ? s.meanSsim.toFixed(4) : '—'} | ${s.meanPsnr !== null ? s.meanPsnr.toFixed(2) + ' dB' : '—'} | ${s.meanDurationMs} ms | ${s.maxPeakHeapMb > 0 ? s.maxPeakHeapMb.toFixed(1) + ' MB' : 'CLI'} | ${s.qpdfCleanCount}/${s.succeeded} | ${s.formsFullyIntact}/${s.formsTested} | ${s.outlinesFullyIntact}/${s.outlinesTested} | ${s.linksFullyIntact}/${s.linksTested} |`
+      `| **${s.label}** | ${s.succeeded}/${s.tested} | ${fmtBytes(s.totalOrigBytes)} → ${fmtBytes(s.totalCompBytes)} | **${s.weightedSavingsPct.toFixed(2)}%** | ${s.meanSsim !== null ? s.meanSsim.toFixed(4) : '—'} | ${s.pixelIdenticalCount}/${s.succeeded} | ${psnrCol} | ${s.meanDurationMs} ms | ${s.maxPeakHeapMb > 0 ? s.maxPeakHeapMb.toFixed(1) + ' MB' : 'CLI'} | ${s.qpdfCleanCount}/${s.succeeded} | ${s.formsFullyIntact}/${s.formsTested} | ${s.outlinesFullyIntact}/${s.outlinesTested} | ${s.linksFullyIntact}/${s.linksTested} |`
     );
   }
   lines.push('');
@@ -738,12 +811,13 @@ function generateMarkdownReport(report) {
   for (const [bKey, bTitle] of bucketLabels) {
     lines.push(`### ${bTitle}`);
     lines.push('');
-    lines.push('| Engine | Files in Bucket | Weighted Savings | Mean Savings | Mean SSIM | Mean PSNR | Avg Time |');
-    lines.push('|---|---:|---:|---:|---:|---:|---:|');
+    lines.push('| Engine | Files in Bucket | Pixel-Identical | Weighted Savings | Mean Savings | Mean SSIM | Finite Lossy PSNR | Avg Time |');
+    lines.push('|---|---:|---:|---:|---:|---:|---:|---:|');
     for (const eng of ENGINES) {
       const b = aggregates.matchedQuality[eng.id][bKey];
+      const bPsnr = b.count === 0 ? '—' : (b.meanLossyPsnrDb !== null ? `${b.meanLossyPsnrDb.toFixed(2)} dB (${b.lossyFilesCount})` : '∞ (all exact)');
       lines.push(
-        `| ${eng.label} | ${b.count} | ${b.weightedSavingsPct !== null ? b.weightedSavingsPct + '%' : '—'} | ${b.meanSavingsPct !== null ? b.meanSavingsPct.toFixed(2) + '%' : '—'} | ${b.meanSsim ?? '—'} | ${b.meanPsnr ? b.meanPsnr.toFixed(2) + ' dB' : '—'} | ${b.meanDurationMs !== null ? b.meanDurationMs + ' ms' : '—'} |`
+        `| ${eng.label} | ${b.count} | ${b.pixelIdenticalCount} | ${b.weightedSavingsPct !== null ? b.weightedSavingsPct + '%' : '—'} | ${b.meanSavingsPct !== null ? b.meanSavingsPct.toFixed(2) + '%' : '—'} | ${b.meanSsim !== null ? b.meanSsim.toFixed(4) : '—'} | ${bPsnr} | ${b.meanDurationMs !== null ? b.meanDurationMs + ' ms' : '—'} |`
       );
     }
     lines.push('');
@@ -766,7 +840,7 @@ function generateMarkdownReport(report) {
   if (mobileStress) {
     lines.push('## 4. Mobile Constrained-Device Emulation (iPhone Viewport + 4× CPU Throttle)');
     lines.push('');
-    lines.push(`Profile: ${mobileStress.profile} · Completed: **${mobileStress.completedCount}/${mobileStress.testedFiles}** · Crashes: **${mobileStress.crashedCount}** · Max Peak JS Heap: **${mobileStress.maxPeakHeapMb.toFixed(1)} MB**`);
+    lines.push(`Profile: ${mobileStress.profile} · Completed: **${mobileStress.completedCount}/${mobileStress.testedFiles}** · Crashes: **${mobileStress.crashedCount}** · Zero-Upload Audit: **${mobileStress.uploadAudit?.pass ? 'PASS (0 B)' : 'FAIL'}** · Max Main-Thread Heap: **${mobileStress.maxPeakHeapMb.toFixed(1)} MB**`);
     lines.push('');
     lines.push('| File | Category | Original | Compressed | Savings | Duration (4× CPU) | Peak JS Heap | Status |');
     lines.push('|---|---|---:|---:|---:|---:|---:|---|');
@@ -848,11 +922,11 @@ async function main() {
       const origInfo = runPdfInfo(origPath);
       const origText = runPdfToText(origPath);
       const origStruct = await inspectPdfStructure(origPath);
-      const samplePages = selectSamplePages(origInfo.pages);
+      const samplePages = selectSamplePages(origInfo.pages, origStruct.imagePageNumbers || []);
       const origPngDir = path.join(workDir, `orig-png-${fileMeta.id}`);
       const origPngCache = renderPagesToPng(origPath, samplePages, origPngDir, 'orig', DPI);
 
-      console.error(`\n[${fileMeta.id}/${files.length}] ${fileMeta.filename} (${fmtBytes(fileMeta.bytes)}, ${origInfo.pages}p, ${fileMeta.category})`);
+      console.error(`\n[${fileMeta.id}/${files.length}] ${fileMeta.filename} (${fmtBytes(fileMeta.bytes)}, ${origInfo.pages}p, imgPages=${origStruct.imagePageNumbers.length}, sampled=[${samplePages.join(',')}], ${fileMeta.category})`);
 
       for (const eng of ENGINES) {
         const outPath = path.join(workDir, `${fileMeta.id}-${eng.id}.pdf`);
@@ -902,8 +976,9 @@ async function main() {
         record.defects = detectDefects(fileMeta, eng.id, record);
         records.push(record);
 
+        const psnrTag = record.ok ? (evaluation.visual.pixelIdentical ? 'exact(∞dB)' : `${evaluation.visual.pooledPsnr}dB`) : '';
         const summaryStr = record.ok
-          ? `${fmtBytes(evaluation.compBytes)} (${evaluation.savingsPct >= 0 ? '-' : '+'}${Math.abs(evaluation.savingsPct)}%) SSIM=${evaluation.visual.meanSsim} PSNR=${evaluation.visual.meanPsnr}dB qpdf=${evaluation.qpdf.exitCode} ${record.durationMs}ms${record.defects.length ? ' DEFECTS=[' + record.defects.map((d) => d.code).join(',') + ']' : ''}`
+          ? `${fmtBytes(evaluation.compBytes)} (${evaluation.savingsPct >= 0 ? '-' : '+'}${Math.abs(evaluation.savingsPct)}%) SSIM=${evaluation.visual.meanSsim} PSNR=${psnrTag} qpdf=${evaluation.qpdf.exitCode} ${record.durationMs}ms${record.defects.length ? ' DEFECTS=[' + record.defects.map((d) => d.code).join(',') + ']' : ''}`
           : `FAIL: ${record.error}`;
         console.error(`    ${eng.id.padEnd(14)} -> ${summaryStr}`);
       }
@@ -922,11 +997,13 @@ async function main() {
 
   const uploadAudit = {
     ...browserRunner.uploadAudit,
+    mobilePass: mobileStress?.uploadAudit ? mobileStress.uploadAudit.pass : true,
     pass:
       browserRunner.uploadAudit.nonAnalyticsPostPutCount === 0 &&
       browserRunner.uploadAudit.largePostBodiesCount === 0 &&
       browserRunner.uploadAudit.binaryPdfLeakCount === 0 &&
-      browserRunner.uploadAudit.filenameLeakCount === 0,
+      browserRunner.uploadAudit.filenameLeakCount === 0 &&
+      (!mobileStress?.uploadAudit || mobileStress.uploadAudit.pass),
   };
 
   const aggregates = buildAggregates(records, files);

@@ -138,7 +138,7 @@ function gaussianBlur2D(src, w, h, tmp, dst) {
 }
 
 /**
- * Compute exact Wang et al. (2004) 11x11 Gaussian SSIM (0..1), full-frame RGB PSNR (dB),
+ * Compute exact Wang et al. (2004) 11x11 Gaussian SSIM (-1..1), full-frame RGB PSNR (dB; null for pixel-identical ∞ dB),
  * black-box artifact delta, and mean RGB shift on two RGBA buffers.
  */
 export function computeImageMetrics(rgbaA, widthA, heightA, rgbaB, widthB, heightB) {
@@ -182,17 +182,19 @@ export function computeImageMetrics(rgbaA, widthA, heightA, rgbaB, widthB, heigh
   }
 
   const mse = mseSum / Math.max(1, n);
-  const psnr = mse <= 1e-10 ? 99.99 : Number((10 * Math.log10((255 * 255) / mse)).toFixed(2));
+  const pixelIdentical = mse <= 1e-10;
+  const psnr = pixelIdentical ? null : Number((10 * Math.log10((255 * 255) / mse)).toFixed(2));
   const blackRatioA = blackA / Math.max(1, n);
   const blackRatioB = blackB / Math.max(1, n);
   const blackPixelDelta = Number((blackRatioB - blackRatioA).toFixed(5));
   const meanRgbDiff = Number((meanAbsDiffRgb / Math.max(1, n)).toFixed(3));
 
-  // Fast exact identity short-circuit
-  if (mse <= 1e-10) {
+  // Fast exact identity short-circuit (PSNR is +Infinity; represented cleanly as null + pixelIdentical: true)
+  if (pixelIdentical) {
     return {
       ssim: 1.0,
-      psnr: 99.99,
+      psnr: null,
+      pixelIdentical: true,
       mse: 0,
       meanRgbDiff: 0,
       blackRatioBefore: Number(blackRatioA.toFixed(5)),
@@ -241,10 +243,11 @@ export function computeImageMetrics(rgbaA, widthA, heightA, rgbaB, widthB, heigh
     }
   }
 
-  const ssim = Number(Math.max(0, Math.min(1, ssimSum / Math.max(1, count))).toFixed(4));
+  const ssim = Number(Math.max(-1, Math.min(1, ssimSum / Math.max(1, count))).toFixed(4));
   return {
     ssim,
     psnr,
+    pixelIdentical: false,
     mse: Number(mse.toFixed(4)),
     meanRgbDiff,
     blackRatioBefore: Number(blackRatioA.toFixed(5)),

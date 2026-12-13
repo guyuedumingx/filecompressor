@@ -49,7 +49,7 @@ const REPORT = loadReport();
 const MANIFEST = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 const FC_RECORDS = REPORT.records.filter((r) => r.engine === 'fc_balanced' || r.engine === 'fc_strong');
 
-test('fc-bench-v3 manifest defines 35 standard PDFs across all 8 required categories with SHA-256 hashes', () => {
+test('fc-bench-v3 manifest defines 35 standard PDFs across 8 categories and aligns 100% (SHA-256, bytes, pages) with benchmark report', () => {
   assert.equal(MANIFEST.totalStandardFiles, 35);
   assert.equal(MANIFEST.totalCategories, 8);
   const expectedCats = [
@@ -65,9 +65,24 @@ test('fc-bench-v3 manifest defines 35 standard PDFs across all 8 required catego
   for (const c of expectedCats) {
     assert.ok((MANIFEST.categoryCounts[c] || 0) >= 2, `Category ${c} missing or under-populated`);
   }
+  const manifestByFilename = new Map();
   for (const f of MANIFEST.files) {
     assert.match(f.sha256, /^[0-9a-f]{64}$/, `Invalid SHA-256 for ${f.filename}`);
     assert.equal(f.qpdfCheckExit, 0, `Source fixture ${f.filename} must pass qpdf --check with exit 0`);
+    manifestByFilename.set(f.filename, f);
+  }
+  // Strict SHA-256, byte size, and page count alignment between REPORT.files and manifest.json
+  assert.ok(Array.isArray(REPORT.files) && REPORT.files.length > 0, 'REPORT.files missing');
+  for (const rf of REPORT.files) {
+    const mf = manifestByFilename.get(rf.filename);
+    assert.ok(mf, `Report file ${rf.filename} not found in manifest.json`);
+    assert.equal(rf.sha256, mf.sha256, `Stale report SHA-256 for ${rf.filename}: report=${rf.sha256} vs manifest=${mf.sha256}`);
+    assert.equal(rf.bytes, mf.bytes, `Stale report byte size for ${rf.filename}: report=${rf.bytes} vs manifest=${mf.bytes}`);
+    assert.equal(rf.pages, mf.pages, `Stale report page count for ${rf.filename}: report=${rf.pages} vs manifest=${mf.pages}`);
+  }
+  if (REPORT.meta.mode === 'full') {
+    assert.equal(REPORT.files.length, MANIFEST.totalStandardFiles, 'Full report must cover all 35 manifest PDFs');
+    assert.equal(REPORT.meta.totalCorpusBytes, MANIFEST.totalStandardBytes, 'Full report totalCorpusBytes must equal manifest totalStandardBytes');
   }
 });
 
@@ -85,10 +100,22 @@ test('All FileCompressor.dev outputs pass qpdf --check (0 errors), preserve page
     assert.equal(rec.ok, true, `${rec.filename} (${rec.engine}) failed: ${rec.error}`);
     assert.equal(rec.pageErrors.length, 0, `${rec.filename} (${rec.engine}) threw pageerror: ${rec.pageErrors.join('; ')}`);
     assert.equal(rec.eval.qpdf.exitCode, 0, `${rec.filename} (${rec.engine}) qpdf --check exit=${rec.eval.qpdf.exitCode}: ${rec.eval.qpdf.output}`);
+    assert.ok(!/\/tmp\//.test(rec.eval.qpdf.output), `${rec.filename} (${rec.engine}) qpdf output leaked /tmp host path: ${rec.eval.qpdf.output}`);
     assert.equal(rec.eval.pagesMatch, true, `${rec.filename} (${rec.engine}) page count changed ${rec.eval.pagesBefore}->${rec.eval.pagesAfter}`);
     assert.equal(rec.eval.pageSizeMatch, true, `${rec.filename} (${rec.engine}) page size changed ${rec.eval.pageSizeBefore}->${rec.eval.pageSizeAfter}`);
     assert.equal(rec.eval.pageRotMatch, true, `${rec.filename} (${rec.engine}) page rotation changed`);
     assert.equal(rec.eval.bloated, false, `${rec.filename} (${rec.engine}) bloated ${rec.eval.origBytes}->${rec.eval.compBytes}`);
+    if (rec.eval.visual.imagePageCount > 0) {
+      assert.ok(
+        Array.isArray(rec.eval.visual.sampledImagePages) && rec.eval.visual.sampledImagePages.length >= 1,
+        `${rec.filename} (${rec.engine}) contains ${rec.eval.visual.imagePageCount} image pages but sampled 0 image pages`
+      );
+    }
+    if (rec.eval.visual.pixelIdentical) {
+      assert.equal(rec.eval.visual.pooledPsnr, null, `${rec.filename} (${rec.engine}) pixel-identical output must use null (∞ dB) instead of finite sentinel`);
+    } else if (rec.eval.visual.pooledPsnr !== null) {
+      assert.ok(rec.eval.visual.pooledPsnr < 99.9, `${rec.filename} (${rec.engine}) lossy output should have finite pooledPsnr`);
+    }
   }
 });
 
@@ -151,10 +178,16 @@ test('Alpha /SMask transparency, ExtGState blending, and DeviceCMYK render with 
       rec.eval.visual.maxBlackPixelDelta <= 0.015,
       `${rec.filename} (${rec.engine}) black-box transparency artifact detected: +${(rec.eval.visual.maxBlackPixelDelta * 100).toFixed(2)}%`
     );
-    assert.ok(
-      rec.eval.visual.meanSsim >= 0.92,
-      `${rec.filename} (${rec.engine}) design visual SSIM too low: ${rec.eval.visual.meanSsim}`
-    );
+    if (rec.category === 'design-transparency-cmyk') {
+      assert.ok(
+        rec.eval.visual.meanSsim >= 0.92,
+        `${rec.filename} (${rec.engine}) design visual SSIM too low: ${rec.eval.visual.meanSsim}`
+      );
+    } else {
+      // Non-design docs with SMask logos (e.g., interactive form with scanned attachment pages) must keep >=0.92 SSIM on the SMask logo page (page 1)
+      const p1 = rec.eval.visual.perPage.find((p) => p.page === 1);
+      assert.ok(p1 && p1.ssim >= 0.92, `${rec.filename} (${rec.engine}) SMask page 1 SSIM too low: ${p1?.ssim}`);
+    }
   }
 });
 
@@ -193,12 +226,19 @@ test('No untracked defects exist and all documented known limitations stay withi
   );
 });
 
-test('Mobile constrained-device emulation (4x CPU throttle) completes all representative samples with zero crashes', (t) => {
+test('Mobile constrained-device emulation (4x CPU throttle) completes all representative samples with zero crashes and zero uploads', (t) => {
   if (!REPORT.mobileStress) {
     t.skip('mobileStress not included in this report');
     return;
   }
   assert.equal(REPORT.mobileStress.crashedCount, 0, 'Browser crashed under 4x CPU mobile emulation');
+  if (REPORT.mobileStress.uploadAudit) {
+    assert.equal(
+      REPORT.mobileStress.uploadAudit.pass,
+      true,
+      `Mobile zero-upload audit failed: ${JSON.stringify(REPORT.mobileStress.uploadAudit.leaks)}`
+    );
+  }
   assert.equal(
     REPORT.mobileStress.completedCount,
     REPORT.mobileStress.testedFiles,

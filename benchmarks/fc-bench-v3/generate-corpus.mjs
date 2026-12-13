@@ -777,8 +777,9 @@ async function buildMultilingualPdf(id, opts) {
           y -= 14;
         }
       } else if (opts.mode === 'cjk') {
+        const cnNums = ['一', '二', '三', '四', '五'];
         const cjkLines = [
-          `第${p + 1}章：文件压缩引擎浏览器本地零上传技术规范`,
+          `第${cnNums[p] || '五'}章：文件压缩引擎浏览器本地零上传技术规范`,
           '简体中文：本测试报告验证复杂文件压缩前后字体子集映射、矢量文字可选中与数据完整性。',
           '繁體中文：瀏覽器本地處理零上傳隱私保護，驗證字體編碼轉換與結構合法性報告。',
           '日本語（漢字・ひらがな・カタカナ）：日本語テスト圧縮エンジン完全ローカル処理プライバシー保護。',
@@ -786,7 +787,16 @@ async function buildMultilingualPdf(id, opts) {
           'カタカナ：アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン',
           '术语校对：无损、均衡、强力、透明图层、色彩空间、交互表单、书签目录、超链接、分辨率、体积缩减。',
         ];
-        if (p === 0) mustContainTokens.push('文件压缩引擎', '瀏覽器本地處理', '日本語テスト', 'あいうえお', 'カタカナ', '透明图层');
+        // Assert 100% glyph coverage in droid-cjk-subset.ttf (prevents silent missing glyphs / .notdef)
+        const fkCjk = fontkit.create(loadFontBytes('droidCjk'));
+        for (const ln of cjkLines) {
+          for (const ch of ln) {
+            if (!fkCjk.hasGlyphForCodePoint(ch.codePointAt(0))) {
+              throw new Error(`Missing CJK glyph "${ch}" (U+${ch.codePointAt(0).toString(16)}) in droid-cjk-subset.ttf`);
+            }
+          }
+        }
+        if (p === 0) mustContainTokens.push('第一章', '技术规范', '交互表单', '文件压缩引擎', '瀏覽器本地處理', '日本語テスト', 'あいうえお', 'カタカナ', '透明图层');
         for (let rep = 0; rep < 2; rep++) {
           for (const ln of cjkLines) {
             page.drawText(ln, { x: 44, y, size: 10.5, font: cjkFont, color: rgb(0.1, 0.14, 0.22) });

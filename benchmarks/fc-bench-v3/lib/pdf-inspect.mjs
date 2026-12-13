@@ -18,6 +18,15 @@ import {
 } from 'pdf-lib';
 import { comparePngFiles, computeTextFidelity, qualityBucket } from './metrics.mjs';
 
+function sanitizePathInOutput(output, pdfPath) {
+  const base = path.basename(pdfPath);
+  return String(output || '')
+    .split(pdfPath)
+    .join(base)
+    .replace(/\/tmp\/[^\s:'"]+\/([^\s:'"/]+)/g, '$1')
+    .trim();
+}
+
 export function runQpdfCheck(pdfPath) {
   try {
     const out = execFileSync('qpdf', ['--check', pdfPath], {
@@ -25,10 +34,10 @@ export function runQpdfCheck(pdfPath) {
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 30000,
     });
-    return { exitCode: 0, status: 'ok', output: out.trim() };
+    return { exitCode: 0, status: 'ok', output: sanitizePathInOutput(out, pdfPath) };
   } catch (err) {
     const exitCode = typeof err.status === 'number' ? err.status : 2;
-    const output = `${err.stdout || ''}\n${err.stderr || ''}`.trim();
+    const output = sanitizePathInOutput(`${err.stdout || ''}\n${err.stderr || ''}`, pdfPath);
     return {
       exitCode,
       status: exitCode === 3 ? 'warnings' : 'error',
@@ -110,6 +119,7 @@ export async function inspectPdfStructure(pdfPath) {
       acroFormPresent: false,
       formFields: [],
       imageCount: 0,
+      imagePageNumbers: [],
       smaskCount: 0,
       smaskDimMismatches: 0,
       cmykImageCount: 0,
@@ -121,7 +131,32 @@ export async function inspectPdfStructure(pdfPath) {
   let linkAnnotsCount = 0;
   let uriLinksCount = 0;
   let internalLinksCount = 0;
-  for (const page of doc.getPages()) {
+  const imagePageNumbers = [];
+  const docPages = doc.getPages();
+
+  function resourcesContainImage(resDict, depth = 0) {
+    if (!(resDict instanceof PDFDict) || depth > 4) return false;
+    const xobjs = resDict.lookup(PDFName.of('XObject'));
+    if (!(xobjs instanceof PDFDict)) return false;
+    for (const [, val] of xobjs.entries()) {
+      const obj = doc.context.lookup(val);
+      if (!(obj instanceof PDFRawStream)) continue;
+      const sub = obj.dict.lookup(PDFName.of('Subtype'));
+      if (sub instanceof PDFName && sub.asString() === '/Image') return true;
+      if (sub instanceof PDFName && sub.asString() === '/Form') {
+        const subRes = obj.dict.lookup(PDFName.of('Resources'));
+        if (resourcesContainImage(subRes, depth + 1)) return true;
+      }
+    }
+    return false;
+  }
+
+  for (let pIdx = 0; pIdx < docPages.length; pIdx++) {
+    const page = docPages[pIdx];
+    const pageRes = page.node.lookup(PDFName.of('Resources'));
+    if (resourcesContainImage(pageRes, 0)) {
+      imagePageNumbers.push(pIdx + 1); // 1-based page number
+    }
     const annots = page.node.lookup(PDFName.of('Annots'));
     if (!(annots instanceof PDFArray)) continue;
     for (let i = 0; i < annots.size(); i++) {
@@ -212,6 +247,7 @@ export async function inspectPdfStructure(pdfPath) {
     acroFormPresent,
     formFields,
     imageCount,
+    imagePageNumbers,
     smaskCount,
     smaskDimMismatches,
     cmykImageCount,
@@ -239,11 +275,27 @@ export function renderPagesToPng(pdfPath, pageNumbers, outDir, prefix, dpi = 120
   return results;
 }
 
-export function selectSamplePages(totalPages) {
+// Image-aware page sampling: always covers page 1, final page, and (when image XObjects exist)
+// guarantees at least 2 distinct image-bearing pages so illustrated e-books & manuals never skip lossy raster pages.
+export function selectSamplePages(totalPages, imagePageNumbers = []) {
   if (totalPages <= 1) return [1];
   if (totalPages === 2) return [1, 2];
   const mid = Math.ceil(totalPages / 2);
-  return Array.from(new Set([1, mid, totalPages])).sort((a, b) => a - b);
+  const validImgPages = (imagePageNumbers || []).filter((p) => p >= 1 && p <= totalPages);
+
+  if (validImgPages.length === 0) {
+    return Array.from(new Set([1, mid, totalPages])).sort((a, b) => a - b);
+  }
+
+  const firstImg = validImgPages[0];
+  const midImg = validImgPages[Math.floor(validImgPages.length / 2)];
+  const lastImg = validImgPages[validImgPages.length - 1];
+  const picked = new Set([1, firstImg, midImg]);
+  if (picked.size < 3 && lastImg !== firstImg) picked.add(lastImg);
+  picked.add(totalPages);
+  // If all images were on pages 1/last, also include middle page for balance
+  if (picked.size < 3) picked.add(mid);
+  return Array.from(picked).sort((a, b) => a - b);
 }
 
 // Compare AcroForm field lists before vs after compression
@@ -315,15 +367,24 @@ export async function evaluateCompressedPdf(origPath, compPath, opts = {}) {
     ? Number((Math.min(structComp.linkAnnotsCount, structOrig.linkAnnotsCount) / structOrig.linkAnnotsCount).toFixed(4))
     : 1;
 
-  // Visual fidelity via pdftoppm + SSIM/PSNR
-  const samplePages = selectSamplePages(infoOrig.pages);
+  // Visual fidelity via pdftoppm + SSIM/PSNR (image-aware page sampling + exact vs finite lossy PSNR separation)
+  const samplePages = selectSamplePages(infoOrig.pages, structOrig.imagePageNumbers || []);
+  const imagePageSet = new Set(structOrig.imagePageNumbers || []);
+  const sampledImagePages = samplePages.filter((p) => imagePageSet.has(p));
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-v3-render-'));
   let visual = {
     sampledPages: samplePages,
+    imagePageCount: imagePageSet.size,
+    sampledImagePages,
+    pixelIdentical: false,
+    pixelIdenticalPages: 0,
+    lossyPages: 0,
     meanSsim: null,
     minSsim: null,
-    meanPsnr: null,
-    minPsnr: null,
+    pooledMse: null,
+    pooledPsnr: null,
+    meanLossyPsnr: null,
+    minLossyPsnr: null,
     maxBlackPixelDelta: null,
     maxMeanRgbDiff: null,
     bucket: 'unmeasured',
@@ -343,21 +404,35 @@ export async function evaluateCompressedPdf(origPath, compPath, opts = {}) {
       const c = compPngs.find((x) => x.page === o.page);
       if (!c) continue;
       const m = comparePngFiles(o.pngPath, c.pngPath);
-      perPage.push({ page: o.page, ...m });
+      perPage.push({ page: o.page, hasImage: imagePageSet.has(o.page), ...m });
     }
     if (perPage.length > 0) {
       const meanSsim = Number((perPage.reduce((s, x) => s + x.ssim, 0) / perPage.length).toFixed(4));
       const minSsim = Number(Math.min(...perPage.map((x) => x.ssim)).toFixed(4));
-      const meanPsnr = Number((perPage.reduce((s, x) => s + x.psnr, 0) / perPage.length).toFixed(2));
-      const minPsnr = Number(Math.min(...perPage.map((x) => x.psnr)).toFixed(2));
+      const pooledMseRaw = perPage.reduce((s, x) => s + x.mse, 0) / perPage.length;
+      const pixelIdentical = pooledMseRaw <= 1e-10;
+      const pixelIdenticalPages = perPage.filter((x) => x.pixelIdentical).length;
+      const finitePsnrs = perPage.filter((x) => !x.pixelIdentical && x.psnr !== null).map((x) => x.psnr);
+      const pooledPsnr = pixelIdentical ? null : Number((10 * Math.log10((255 * 255) / pooledMseRaw)).toFixed(2));
+      const meanLossyPsnr = finitePsnrs.length > 0
+        ? Number((finitePsnrs.reduce((s, v) => s + v, 0) / finitePsnrs.length).toFixed(2))
+        : null;
+      const minLossyPsnr = finitePsnrs.length > 0 ? Number(Math.min(...finitePsnrs).toFixed(2)) : null;
       const maxBlackPixelDelta = Number(Math.max(...perPage.map((x) => x.blackPixelDelta)).toFixed(5));
       const maxMeanRgbDiff = Number(Math.max(...perPage.map((x) => x.meanRgbDiff)).toFixed(3));
       visual = {
         sampledPages: samplePages,
+        imagePageCount: imagePageSet.size,
+        sampledImagePages,
+        pixelIdentical,
+        pixelIdenticalPages,
+        lossyPages: finitePsnrs.length,
         meanSsim,
         minSsim,
-        meanPsnr,
-        minPsnr,
+        pooledMse: Number(pooledMseRaw.toFixed(4)),
+        pooledPsnr,
+        meanLossyPsnr,
+        minLossyPsnr,
         maxBlackPixelDelta,
         maxMeanRgbDiff,
         bucket: qualityBucket(meanSsim),

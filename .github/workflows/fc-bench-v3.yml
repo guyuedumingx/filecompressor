@@ -1,5 +1,8 @@
 name: fc-bench-v3 Matched-Quality PDF Benchmark & Complex Compatibility Suite
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
     inputs:
